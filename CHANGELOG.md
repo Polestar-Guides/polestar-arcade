@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.0
+
+Polestar Arcade is now its own addon, released here and on CurseForge. Polestar 0.5 no longer includes it, so install it separately if you play the games. The games are unchanged; textures are packed losslessly and take less disk space.
+
 ## 0.3.0
 
 - Renamed from WoWDoom to **Freedoom Arcade**.
