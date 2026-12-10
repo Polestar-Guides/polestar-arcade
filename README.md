@@ -1,136 +1,119 @@
-# Freedoom Arcade
+# Polestar Arcade
 
-![Freedoom Arcade](curseforge/logo.png)
+**Three games to play on a long flight in World of Warcraft: Forever.** Freedoom Arcade, Sky Jewels and Tetris, built into [Polestar](https://github.com/Polestar-Guides/polestar)'s flight timer. Take off, pick a game, and Polestar puts it away before you land.
 
-A World of Warcraft addon that plays Freedoom, a free Doom-engine game, in a window inside the game.
+![Polestar's flight timer asking "Play a game while you fly?" with a button for each game](docs/flight-card.png)
 
-The engine is a port of id Software's linuxdoom-1.10 to plain Lua 5.1. It uses floats instead of fixed point, and a renderer that draws with ordinary WoW textures:
+Polestar Arcade is an optional addon for Polestar. Polestar is a free leveling guide for WoW: Forever. Polestar needs nothing from this addon. Install it only if you want the games.
 
-- **Walls and sky** are one texture strip per screen column.
-- **Floors and ceilings** are one strip per horizontal span, with texture coordinates interpolated along the span.
-- **Sprites and masked mid-textures** are quads clipped into column runs, each on its own frame level so they sort back to front.
+## The games
 
-It ships with [Freedoom](https://freedoom.github.io/) Phase 1 (all 36 maps).
+### Freedoom Arcade, by petllama
 
-## How it was made
+![Freedoom Arcade's window in WoW: a corridor of E1M1 with the pistol raised and Doom's status bar](docs/freedoom-arcade.png)
 
-This project was built with AI. The code was written by Claude (Opus 5.5) via a harness.
+The original Doom engine, running in a window inside WoW. petllama ported id Software's engine to plain Lua and draws it with the game's own textures, wall strip by wall strip. It plays three levels of [Freedoom](https://freedoom.github.io/) Phase 1 (E1M1 to E1M3) on any of the five skill levels, with a quick save and five save slots.
 
-## Installing
+### Sky Jewels, by RikyZ90
 
-1. Download `FreedoomArcade-v0.3.0.zip` from the [latest release](https://github.com/petllama/FreedoomArcade/releases/latest).
-2. Unzip it and copy the five folders (`FreedoomArcade`, `FreedoomArcade_E1` .. `FreedoomArcade_E4`) into `World of Warcraft/<flavor>/Interface/AddOns/`.
-3. Enable Freedoom Arcade in the AddOns list, log in, and click the Doom face on your minimap (or type `/arcade`).
+![Sky Jewels' board in the Nightbloom Glade: a seven by seven grid of jewels, leaves and stars](docs/sky-jewels.png)
 
-Everything the game needs is in the zip. The release also has `freedoom1.wad`, the original Freedoom data it was built from, if you want to rebuild the assets yourself.
+A match-three puzzle across 60 levels in six zones: Nightbloom Glade, Sunstone Canyon, Frostglass Peaks, Emberforge, Stormspire Isles and the Astral Sanctum. Swap two neighbours to line up three or more.
+- Four in a line becomes a sweep that clears its row or column.
+- Five, or a T or L shape, becomes a burst.
+- Each level has a move limit and a goal: a score, a number of one jewel, or bonuses to fire.
 
-## Building
+Your level is saved per character.
 
-Requirements: Python 3, `ffmpeg` (for sound conversion), and a copy of the linuxdoom source (for the state/thing tables).
+### Tetris, by beemerwt
 
-```sh
-# 1. get Freedoom and id's source
-curl -LO https://github.com/freedoom/freedoom/releases/download/v0.13.0/freedoom-0.13.0.zip
-unzip freedoom-0.13.0.zip -d wad
-git clone https://github.com/id-Software/DOOM.git ref/DOOM
+![Tetris mid-game: a stack of coloured blocks, with the score, next piece and hold box beside the well](docs/tetris.png)
 
-# 2. convert the WAD into textures (TGA), sounds (OGG), maps and info tables
-python tools/build_assets.py wad/freedoom-0.13.0/freedoom1.wad build/FreedoomArcade ref/DOOM/linuxdoom-1.10
+Falling blocks, the modern way: a ghost piece, Next and Hold, wall kicks, combos and back-to-back bonuses. It speeds up every ten lines. Tetris also plays with a gamepad. Your run and your best score are kept for the whole account, so you can carry on with another character on the next flight.
 
-# 3. copy the Lua sources in
-sh tools/deploy.sh
-```
+## Install
 
-Then copy `build/FreedoomArcade` and `build/FreedoomArcade_E1` .. `FreedoomArcade_E4` into `World of Warcraft/<flavor>/Interface/AddOns/`.
+Install [Polestar](https://github.com/Polestar-Guides/polestar) first. Then get Polestar Arcade one of three ways:
 
-The `FreedoomArcade_E*` addons hold the map data and load on demand when you enter an episode.
+- **Polestar Client:** open the **Add-ons** page and install **Polestar Arcade**. The Client keeps it up to date.
+- **CurseForge:** search for **Polestar Arcade**.
+- **By hand:** download `Polestar_Arcade-<version>.zip` from the [latest release](https://github.com/Polestar-Guides/polestar-arcade/releases/latest). Unzip it into `World of Warcraft/_forever_/Interface/AddOns/`, so that `AddOns/Polestar_Arcade/Polestar_Arcade.toc` exists.
+
+Then restart the game; a `/reload` doesn't pick up a new addon folder. Leave **Polestar Arcade** ticked in the AddOns list. It loads only when you first press Play, so it uses no memory until then.
 
 ## Playing
 
-Type `/arcade` (or `/freedoom`, `/arcade`) in game.
+**On a flight.** When a flight has at least a minute left, a card under Polestar's flight timer asks **"Play a game while you fly?"** with a button for each game. Press one to play it. **Not now** leaves a small **Play** row under the timer for the rest of the flight. **Don't ask again** stops the card.
 
-The table shows the QWERTY keys, the default. On an AZERTY keyboard,
-`/arcade keys azerty` plays on ZQSD; `/arcade keys wow` plays with the keys your
-character moves with in WoW and your action button 1 – 7 keys, on any keyboard.
+**Any time.** Open a game from the guide window's menu, or type:
+
+| Command | Opens |
+|---|---|
+| `/polestar arcade` | Freedoom Arcade |
+| `/polestar jewels` | Sky Jewels |
+| `/polestar tetris` | Tetris |
+
+**When you land.** Ten seconds before the flight ends, the game is saved, paused and closed, so your keys are your character's again. A fight or a loading screen does the same. Chat tells you how to carry on.
+
+**Which game the card offers first** is under Polestar's settings, **Integrations > Flight arcade**. Choose **None** there to switch the card off.
+
+**With a gamepad.** When the game's gamepad interface is on, the card offers Tetris only. Freedoom Arcade and Sky Jewels play with the keyboard and mouse.
+
+## Controls
+
+**Freedoom Arcade** (QWERTY; AZERTY and your own WoW bindings are one command away)
 
 | Action | Keys |
 |---|---|
-| Move | W / S |
-| Strafe | A / D |
-| Turn | arrows or Q / E, or hold right mouse and drag |
+| Move and strafe | W A S D |
+| Turn | Q / E, ← / →, or hold the right mouse button and drag |
 | Fire | Ctrl or left click |
-| Use | Space or F |
-| Weapons | 1 – 7 |
-| Walk (always-run is on) | Shift |
-| Pause | P |
-| Automap | Tab or M (zoom with + / - or mouse wheel) |
-| Quick save / load | F6 / F9 |
-| Menu | Esc |
+| Use, open doors | Space or F |
+| Weapons | 1 to 7 |
+| Walk (you run by default) | Shift |
+| Map | Tab or M |
+| Quick save / quick load | F6 / F9 |
+| Pause / menu | P / Esc |
 
-Slash commands:
+Once it's loaded, `/arcade` gives more options:
+- `/arcade keys qwerty`, `/arcade keys azerty` or `/arcade keys wow`
+- `/arcade size <400-1600>` for the window width
+- `/arcade detail low` for older PCs
+- `/arcade sens <n>` for mouse speed
+- `/arcade warp e1m2 3` to start any level at any skill
+- `/arcade save 1` to `/arcade save 5`, and `/arcade load 1` to `/arcade load 5`, for the save slots
 
-- `/arcade size <400-1600>` sets the window width.
-- `/arcade detail high|low` switches between 320 and 160 render columns.
-- `/arcade sens <n>` sets mouse turn speed.
-- `/arcade run` toggles always-run.
-- `/arcade sound` toggles sound effects.
-- `/arcade fps` shows an FPS counter.
-- `/arcade warp e1m5 [skill]` jumps to a map.
-- `/arcade save` / `/arcade load` quick save and load.
-- `/arcade save <1-5>` / `/arcade load <1-5>` use five named save slots.
-- Minimap button: left-click opens or closes the game. Right-click opens a menu with quick save/load and the five save slots, each showing its map and time. Drag the button to move it.
-- `/arcade minimap` shows or hides the minimap button.
-- `/arcade keys qwerty|azerty|wow` picks the keys: `qwerty` (the default) plays on WASD with Q / E to turn, `azerty` on ZQSD with A / E to turn, `wow` with the keys your character moves with and the keys of action buttons 1 – 7 (an action WoW leaves unbound, or binds only with a modifier, keeps its QWERTY key: 3 for action button 3). `/arcade keys` says which is on.
-- `/arcade aggro` toggles pause-on-aggro (on by default). When your character enters combat, the game quick-saves, pauses and closes so the keyboard goes back to WoW. `/arcade` brings it back, and P resumes.
+**Sky Jewels:** click a jewel, then a neighbour to swap them. The ↻ button retries the level, and the sound button mutes it.
 
-## Releasing
+**Tetris**
 
-Releases are automated by `.github/workflows/release.yml`.
+| Action | Keyboard | Gamepad |
+|---|---|---|
+| Move, soft drop | Arrow keys | D-pad |
+| Rotate | X or Up / Z | A / B |
+| Hard drop | Space | X |
+| Hold | C or Left Shift | Y or LB |
+| Pause | P | Start |
+| New game | N | |
+| Close | Esc | RB |
 
-1. Bump `## Version` in `src/FreedoomArcade.toc`.
-2. Add a matching `## x.y.z` section to `CHANGELOG.md`.
-3. Push a tag `vx.y.z`.
+## Credits and licences
 
-The workflow then:
+- **Freedoom Arcade** is [petllama's](https://github.com/petllama/FreedoomArcade) Doom engine port, included with petllama's permission under the GNU GPL, version 2 or later (`LICENSE`). If you have petllama's own Freedoom Arcade addon installed and turned on, Polestar plays that copy instead.
+- **Freedoom**'s levels, art and sounds are by the [Freedoom project](https://freedoom.github.io/) under a BSD licence (`FREEDOOM-COPYING.txt`, `FREEDOOM-CREDITS.txt`).
+- **Sky Jewels** is by RikyZ90, under the GNU GPL, version 3 (`games/skyjewels/CREDITS.md`, with how its art and sounds were made).
+- **Tetris** is by beemerwt, under the GNU GPL, version 3 (`games/tetris/LICENSE`).
 
-1. Downloads Freedoom and id's source.
-2. Builds the assets.
-3. Runs the tests.
-4. Creates the GitHub release.
-5. Uploads the zip to CurseForge.
+Much of this was made with AI. Claude (Opus 5.5) wrote Freedoom Arcade's engine port, and Sky Jewels' jewels and backdrops were made with OpenAI ImageGen.
 
-One-time CurseForge setup:
+## Bugs and ideas
 
-1. Create the project on CurseForge.
-2. Add the repository **variable** `CF_PROJECT_ID`, the numeric id from the project page.
-3. Add the repository **secret** `CF_API_TOKEN`, from https://authors.curseforge.com/#/settings/api-tokens.
-4. Optionally add the variable `CF_GAME_VERSIONS`, e.g. `12.1.0,1.15.7`, to override the versions read from the toc.
+Open an [issue](https://github.com/Polestar-Guides/polestar-arcade/issues), or tell us on [Polestar's Discord](https://discord.gg/polestar).
 
-Without the token, the CurseForge upload step is skipped.
+## For developers
 
-`curseforge/` holds the project description and the art:
+The addon is this repository's root: `Polestar_Arcade.toc`, the Freedoom engine in `src/` with its data in `data/`, `maps/`, `tex/` and `snd/`, and the other games in `games/`. Polestar includes this repository as a submodule at `addon/Polestar_Arcade`, so Polestar's own tests run the games against the Polestar they ship with.
 
-- `logo_square.png` / `avatar.png` (400x400 project avatar)
-- `logo.png` (1200x400 banner)
-
-Both images are made by `tools/make_logo.py` from Freedoom's logo, big font and face.
-
-## Testing offline
-
-`tools/mock_wow.lua` is a small mock of the WoW UI API plus a software rasterizer for the textures it creates. It lets the real addon code run and take screenshots under LuaJIT:
-
-```sh
-export WOWDOOM_ADDONS="$(pwd)/build"
-luajit tools/test_specials.lua   # every map, doors, lifts, exits, death/respawn
-luajit tools/test_game.lua       # scripted play with screenshots in shots/
-luajit tools/bench.lua 1 high    # per-frame cost
-```
-
-## Not implemented
-
-- Music
-- Distance-based sound volume. Distant sounds are culled instead, because WoW can't set per-sound volume.
-
-## License
-
-Freedoom Arcade was formerly called WoWDoom. The game code is derived from id Software's Doom source and is licensed under the GNU GPL v2 (see `LICENSE`). Freedoom assets are BSD-licensed. The Freedoom WAD and the generated assets are not stored in this repo.
+- **Checks:** every push runs `luac5.1 -p` on all Lua files, checks that every file the TOC lists exists, and test-builds the zip (`.github/workflows/ci.yml`).
+- **Releases:** set `## Version` in the TOC, add that version's section to `CHANGELOG.md`, and push the tag `v<version>`. `.github/workflows/release.yml` builds `Polestar_Arcade-<version>.zip` with its `SHA256SUMS` and publishes the GitHub release. It also uploads to CurseForge when the `CF_API_TOKEN` secret and the `CF_PROJECT_ID` variable are set.
+- **Rebuilding Freedoom's assets** is only needed to change the levels. Everything the game needs is committed. The Python scripts in `tools/` (`build_assets.py`, then `subset.py`) turn Freedoom Phase 1's `freedoom1.wad` (0.13.0) and id Software's `linuxdoom-1.10` tables into `data/`, `maps/`, `tex/` and `snd/`.

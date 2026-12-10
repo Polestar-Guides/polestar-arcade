@@ -1,63 +1,28 @@
-# Freedoom Arcade
+# Polestar Arcade
 
-**Summary:** Play all 36 levels of Freedoom, a free Doom-engine shooter, in a window inside the game.
+**Three games to play on a long flight in World of Warcraft: Forever.** Freedoom Arcade, Sky Jewels and Tetris, built into Polestar's flight timer. Take off, pick a game, and Polestar puts it away before you land.
 
----
+Polestar Arcade is an optional addon for **Polestar**, the free leveling guide, and needs Polestar installed. It loads only when you first press Play, so it uses no memory until then.
 
-Freedoom Arcade puts a complete first-person shooter in your UI, for the inn, a long flight path or a queue. It's a full port of the classic Doom engine to Lua. It plays the free, open-source **Freedoom: Phase 1** campaign (4 episodes, 36 levels) with its monsters, weapons, doors, lifts, secrets and sound effects.
+## The games
 
-Everything is drawn with the game's own UI textures, and nothing outside the addon is needed.
+- **Freedoom Arcade**, by petllama: the original Doom engine running in a window inside WoW. It plays three levels of Freedoom Phase 1 on any of the five skill levels, with a quick save and five save slots.
+- **Sky Jewels**, by RikyZ90: a match-three puzzle across 60 levels in six zones. Four in a line sweeps a row, and five or a T or L shape bursts. Your level is saved per character.
+- **Tetris**, by beemerwt: falling blocks with a ghost piece, Next and Hold. It speeds up every ten lines and plays with a keyboard or a gamepad. Your run and best score are kept for the whole account.
 
-## Features
+## Playing
 
-- **The whole Freedoom: Phase 1 campaign**: 4 episodes and 36 levels, at 5 skill levels.
-- **Faithful gameplay**: monster AI, weapons, pickups, doors, lifts, crushers, teleporters, switches and secrets all work as in Doom.
-- **Status bar and automap**: the classic status bar with face, ammo, armor and keys. **Tab** shows the automap.
-- **Save anywhere**: F6 quick-saves and F9 quick-loads. There are also five named save slots, and saves persist across reloads and logouts.
-- **Pause on aggro**: when your character enters combat, the game saves, pauses and closes, so your keyboard is back on your character instantly. Type `/arcade` to return and press **P** to resume. `/arcade aggro` turns this off.
-- **Minimap button**: left-click to play. Right-click for quick save, quick load and the save slots.
-- **Adjustable**: window size, low-detail mode for slower machines, mouse turning sensitivity and an FPS counter.
+- **On a flight** with at least a minute left, a card under Polestar's flight timer asks **"Play a game while you fly?"** Press a game to play it.
+- **Any time:** open a game from the guide window's menu, or type **/polestar arcade**, **/polestar jewels** or **/polestar tetris**.
+- **Landing:** ten seconds before you land, the game is saved, paused and closed, so your keys are your character's again. A fight or a loading screen does the same.
+- In Polestar's settings, **Integrations > Flight arcade** picks the game the card offers first, or **None** to switch the card off.
 
-## How to play
+## Credits and licences
 
-Type `/arcade` (or `/freedoom` or `/doom`), or click the marine's face on your minimap.
+- **Freedoom Arcade** by petllama, included with petllama's permission: GNU GPL, version 2 or later.
+- **Freedoom**'s levels, art and sounds by the Freedoom project: BSD licence.
+- **Sky Jewels** by RikyZ90 and **Tetris** by beemerwt: GNU GPL, version 3.
 
-| Action | Keys |
-|---|---|
-| Move | W / S |
-| Strafe | A / D |
-| Turn | Arrow keys or Q / E, or hold right mouse and drag |
-| Fire | Ctrl or left click |
-| Use / open | Space or F |
-| Weapons | 1 – 7 |
-| Walk (always-run is on) | Shift |
-| Automap | Tab (zoom with + / - or the mouse wheel) |
-| Quick save / load | F6 / F9 |
-| Pause | P |
-| Menu | Esc |
+Source code and bug reports: https://github.com/Polestar-Guides/polestar-arcade
 
-While the game window is open it takes over the keyboard, so close it (Esc, then Quit) to chat or move your character.
-
-### Settings
-
-- `/arcade size 1000`: window width in pixels.
-- `/arcade detail low`: half-resolution rendering for more FPS.
-- `/arcade sens 1.5`: mouse turn speed.
-- `/arcade fps`: show the frame rate.
-- `/arcade run`: toggle always-run.
-- `/arcade sound`: toggle sound effects.
-- `/arcade save 1` / `/arcade load 1`: save slots 1–5.
-- `/arcade warp e2m1 4`: jump to a level, with an optional skill 1–5.
-- `/arcade minimap`: hide or show the minimap button.
-
-## Known limitations
-
-- **No music.** Sound effects only.
-- **No distance fade for sounds.** Faraway sounds are cut off instead of fading, because the game can't set per-sound volume.
-- **Frame rate:** depends on your machine and how busy the view is. Try `/arcade detail low` if it stutters.
-
-## Credits and licenses
-
-- **Freedoom** game data (levels, graphics, sounds) by the [Freedoom project](https://freedoom.github.io/), BSD license. The license is included as `FREEDOOM-COPYING.txt`.
-- **Engine code** derived from id Software's Doom source code, released under the GNU GPL v2. The license is included as `LICENSE.txt`. The full source, asset converter and tests are on GitHub.
-- Doom is a trademark of id Software. This project is not affiliated with or endorsed by id Software, Bethesda or Blizzard.
+Doom is a trademark of id Software. Polestar Arcade is not affiliated with or endorsed by id Software, Bethesda or Blizzard Entertainment.

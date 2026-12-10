@@ -1,10 +1,9 @@
 # Sky Jewels credits
 
-RikyZ90 contributed Sky Jewels to Polestar, one of the games in Polestar's
-Arcade (`Polestar_Arcade`). The original Sky Jewels contributions are
-distributed under the GNU General Public License, version 3. See the
-[repository licence](../../../../LICENSE), included with the main Polestar
-addon.
+RikyZ90 contributed Sky Jewels, one of the games in Polestar Arcade
+(`Polestar_Arcade`). The original Sky Jewels contributions are distributed
+under the GNU General Public License, version 3: see
+[LICENSE-GPL-3.0.txt](../../LICENSE-GPL-3.0.txt) at the root of this addon.
 
 - **Artwork.** The six jewels and six zone backdrops were created for Sky
   Jewels with OpenAI ImageGen and prepared for the game by RikyZ90. Under
@@ -16,6 +15,9 @@ addon.
 
 ## Building the media
 
+The media tools live in Polestar's repository
+(https://github.com/Polestar-Guides/polestar), which holds this addon as its
+`addon/Polestar_Arcade` submodule; the commands below run from its root.
 The editable PNGs are in `tools/media/art/sky-jewels/`. From the repository root,
 run `node tools/polestar.js media sky-jewels` to write the 64×64 jewel textures
 and 256×256 backdrops to `addon/Polestar_Arcade/games/skyjewels/Media/`.

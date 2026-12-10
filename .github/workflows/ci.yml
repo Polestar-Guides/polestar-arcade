@@ -1,0 +1,27 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+
+      - name: Install lua5.1
+        run: sudo apt-get update && sudo apt-get install -y lua5.1
+
+      - name: Syntax-check all Lua files
+        run: |
+          find . -name '*.lua' -not -path './.git/*' -print0 | xargs -0 -n1 luac5.1 -p
+
+      - name: Verify TOC and dry-run package build
+        run: |
+          python3 .github/scripts/package.py
+          (cd dist && sha256sum -c SHA256SUMS)
+          unzip -t dist/Polestar_Arcade-*.zip >/dev/null
