@@ -126,6 +126,8 @@ def main() -> None:
         "displayName": f"Polestar Arcade {version}",
         "gameVersions": ids,
         "releaseType": release_type,
+        # Polestar Arcade runs inside Polestar: the CurseForge app installs Polestar with it.
+        "relations": {"projects": [{"slug": "polestar", "type": "requiredDependency"}]},
     }
     body, ctype = multipart({"metadata": json.dumps(metadata)}, "file", zip_path)
     result = request("POST", f"/projects/{project}/upload-file", token, body, ctype)
