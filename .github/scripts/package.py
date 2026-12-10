@@ -16,6 +16,7 @@ ROOT_FILES = [
     "Polestar_Arcade.toc",
     "LICENSE",
     "CREDITS.md",
+    "LICENSE-GPL-3.0.txt",
     "FREEDOOM-COPYING.txt",
     "FREEDOOM-CREDITS.txt",
     "CHANGELOG.md",
