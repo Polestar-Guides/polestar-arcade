@@ -48,7 +48,7 @@ local SIZE = D.SIZE
 local T = D.T
 
 local frame, view, canvas, cells, rig, sign, shop, pauseCover, hint
-local sky, dark, flash -- the clouds and sun, the deep's dimming, a flash over the view
+local sky, flash -- the clouds and sun, a flash over the view
 local hud = {}
 local held = {}
 local lastX, lastY, lastVersion
@@ -59,21 +59,27 @@ local clock = 0
 -- Colours
 ---------------------------------------------------------------------------
 
-local DIRT_STOPS = {
-	{ 0, 0.58, 0.40, 0.24 }, { 60, 0.48, 0.33, 0.26 }, { 140, 0.40, 0.28, 0.32 },
-	{ 230, 0.36, 0.20, 0.18 }, { 320, 0.30, 0.12, 0.10 },
+-- The ground in layers, like a cliff face: loam under the grass, sandstone, grey stone, dark basalt
+-- and, near the bottom, rock that glows with the heat below. Depth is in cells (5 m each); each
+-- layer runs into the next over a few cells.
+local STRATA = {
+	{ 0, 0.62, 0.43, 0.26 },   -- loam
+	{ 28, 0.74, 0.58, 0.32 },  -- sandstone
+	{ 80, 0.52, 0.51, 0.50 },  -- grey stone
+	{ 150, 0.30, 0.30, 0.36 }, -- basalt
+	{ 235, 0.50, 0.20, 0.12 }, -- glowing deep rock
 }
+local BLEND = 4
 local function dirtColor(depth)
-	for i = 2, #DIRT_STOPS do
-		local b = DIRT_STOPS[i]
-		if depth <= b[1] then
-			local a = DIRT_STOPS[i - 1]
-			local f = (depth - a[1]) / (b[1] - a[1])
-			return a[2] + (b[2] - a[2]) * f, a[3] + (b[3] - a[3]) * f, a[4] + (b[4] - a[4]) * f
-		end
+	local i = 1
+	while STRATA[i + 1] and depth >= STRATA[i + 1][1] do i = i + 1 end
+	local a = STRATA[i]
+	local b = STRATA[i + 1]
+	if b and depth > b[1] - BLEND then
+		local f = (depth - (b[1] - BLEND)) / BLEND
+		return a[2] + (b[2] - a[2]) * f, a[3] + (b[3] - a[3]) * f, a[4] + (b[4] - a[4]) * f
 	end
-	local z = DIRT_STOPS[#DIRT_STOPS]
-	return z[2], z[3], z[4]
+	return a[2], a[3], a[4]
 end
 
 local function setDeco(tex, r, g, b, a, w, h, x, y)
@@ -595,10 +601,6 @@ local function render()
 	sky.sun:SetPoint("CENTER", view, "TOPLEFT", sunX, -sunY)
 	sky.sun:SetShown(sunY > -30 and sunY < VIEW_H)
 
-	-- Deeper is darker (the driller and its sparks stay bright).
-	local depth = max(0, camY + VH / 2 - D.SKY)
-	dark:SetAlpha(min(0.6, depth / 50))
-
 	-- The station's sign over its roof.
 	local sx, sy = (D.BASE_X1 - camX) * CELL + ox, (D.SKY - 2 - camY) * CELL - 14 + oy
 	sign:ClearAllPoints()
@@ -635,7 +637,7 @@ local function render()
 		local g = light and 0.85 or 0.55
 		t:SetColorTexture(g, g, g + 0.06, 1)
 	end
-	-- The cabin at the front, the exhaust at the back, the lamp beam ahead underground.
+	-- The cabin at the front, the exhaust at the back, the lamp ahead.
 	local front = facing == "right"
 	rig.Cabin:ClearAllPoints()
 	rig.Cabin:SetPoint("TOPLEFT", rig, "TOPLEFT", front and 8 or 0, 0)
@@ -643,9 +645,6 @@ local function render()
 	rig.Pipe:SetPoint("BOTTOMLEFT", rig.Body, "TOPLEFT", front and 2 or 12, 0)
 	rig.Lamp:ClearAllPoints()
 	rig.Lamp:SetPoint(front and "LEFT" or "RIGHT", rig.Body, front and "RIGHT" or "LEFT", front and -2 or 2, 1)
-	rig.Beam:ClearAllPoints()
-	rig.Beam:SetPoint(front and "LEFT" or "RIGHT", rig.Lamp, front and "RIGHT" or "LEFT", 0, 0)
-	rig.Beam:SetShown(r.y > D.SKY and not d)
 	-- Tracks: their links run with the driller.
 	local shift = floor(fx.track * CELL) % 4
 	if facing == "left" then shift = 3 - shift end
@@ -1072,14 +1071,6 @@ local function build()
 		s:SetSize(40, 3)
 		sky.clouds[#sky.clouds + 1] = { f = f, x = c[1], y = c[2], speed = c[3] }
 	end
-	local darkLayer = CreateFrame("Frame", nil, view)
-	darkLayer:SetAllPoints(view)
-	darkLayer:SetFrameLevel(canvas:GetFrameLevel() + 2)
-	dark = darkLayer:CreateTexture(nil, "ARTWORK")
-	dark:SetAllPoints(view)
-	dark:SetColorTexture(0.02, 0.01, 0.03, 1)
-	dark:SetAlpha(0)
-
 	local top = CreateFrame("Frame", nil, view)
 	top:SetAllPoints(view)
 	top:SetFrameLevel(canvas:GetFrameLevel() + 5)
@@ -1094,10 +1085,7 @@ local function build()
 		t:SetColorTexture(r, g, b, a or 1)
 		return t
 	end
-	-- The lamp's beam (under everything), the body with its light top edge and shaded bottom, the
-	-- cabin with a window and its glint, the exhaust pipe, the tracks with their links, the drill bit.
-	rig.Beam = tex("BACKGROUND", 0, 1, 0.95, 0.7, 0.22)
-	rig.Beam:SetSize(40, 10)
+	-- The body with its light top edge and shaded bottom, the cabin with a window and its glint, the exhaust pipe, the tracks with their links, the drill bit.
 	rig.Body = tex("ARTWORK", 1, 0.95, 0.72, 0.18)
 	rig.Body:SetPoint("TOPLEFT", rig, "TOPLEFT", 0, -5)
 	rig.Body:SetPoint("BOTTOMRIGHT", rig, "BOTTOMRIGHT", 0, 4)
