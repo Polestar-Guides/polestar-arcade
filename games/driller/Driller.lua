@@ -835,44 +835,59 @@ local function buildShop(W)
 	s.Repair = W.Button(s, "", function() act(D.Repair) end, { width = LEFT_W, height = 24 })
 	s.Repair:SetPoint("TOPLEFT", s, "TOPLEFT", M, -118)
 
+	-- A price button as wide as its price ("1500 coins" in any language), 8px either side.
+	local function priceButton(parent, onClick, height, primary)
+		local b = W.Button(parent, "", onClick, { height = height, primary = primary })
+		b.psTight = true
+		return b
+	end
+
 	head(L["Items"], M + 2, 156)
 	s.Items = {}
 	for i, it in ipairs(D.ITEMS) do
-		local row = strip(M, 174 + (i - 1) * 34, LEFT_W, 30)
+		-- Two lines: the key and the name across the row, then how many and the price button under them.
+		local row = strip(M, 174 + (i - 1) * 46, LEFT_W, 42)
 		local key = W.Text(row, "note", "accent")
 		key:SetPoint("TOPLEFT", row, "TOPLEFT", 8, -4)
 		key:SetText(tostring(it.key))
 		local name = W.Text(row, "note", "text")
 		name:SetPoint("TOPLEFT", row, "TOPLEFT", 20, -4)
+		name:SetPoint("RIGHT", row, "RIGHT", -6, 0)
+		name:SetJustifyH("LEFT")
 		name:SetText(tr(it.name))
 		name:SetWordWrap(false)
+		row.Buy = priceButton(row, function() act(D.Buy, it.id) end, 20)
+		row.Buy:SetPoint("BOTTOMRIGHT", row, "BOTTOMRIGHT", -4, 3)
 		row.Count = W.Text(row, "note", "textDim")
-		row.Count:SetPoint("BOTTOMLEFT", row, "BOTTOMLEFT", 20, 4)
-		row.Buy = W.Button(row, "", function() act(D.Buy, it.id) end, { width = 64, height = 22 })
-		row.Buy:SetPoint("RIGHT", row, "RIGHT", -4, 0)
+		row.Count:SetPoint("BOTTOMLEFT", row, "BOTTOMLEFT", 20, 6)
 		s.Items[it.id] = row
 	end
 
 	head(L["Upgrades"], RIGHT_X + 2, 44)
 	s.Upgrades = {}
 	for i, u in ipairs(D.UPGRADES) do
-		local row = strip(RIGHT_X, 62 + (i - 1) * 50, RIGHT_W, 44)
+		-- The name, what it does now and next, and its level as pips, left of a price button as wide as its price.
+		local row = strip(RIGHT_X, 62 + (i - 1) * 56, RIGHT_W, 52)
+		row.Buy = priceButton(row, function() act(D.Upgrade, u.id) end, 24, true)
+		row.Buy:SetPoint("RIGHT", row, "RIGHT", -6, 0)
 		local name = W.Text(row, "body", "text")
-		name:SetPoint("TOPLEFT", row, "TOPLEFT", 10, -6)
+		name:SetPoint("TOPLEFT", row, "TOPLEFT", 10, -5)
+		name:SetPoint("RIGHT", row.Buy, "LEFT", -6, 0)
+		name:SetJustifyH("LEFT")
 		name:SetText(tr(u.name))
 		name:SetWordWrap(false)
+		row.Value = W.Text(row, "note", "textDim")
+		row.Value:SetPoint("TOPLEFT", row, "TOPLEFT", 10, -23)
+		row.Value:SetPoint("RIGHT", row.Buy, "LEFT", -6, 0)
+		row.Value:SetJustifyH("LEFT")
+		row.Value:SetWordWrap(false)
 		row.Pips = {}
 		for p = 1, 6 do
 			local pip = row:CreateTexture(nil, "ARTWORK")
 			pip:SetSize(8, 5)
-			pip:SetPoint("TOPLEFT", row, "TOPLEFT", 92 + (p - 1) * 10, -10)
+			pip:SetPoint("TOPLEFT", row, "TOPLEFT", 10 + (p - 1) * 10, -40)
 			row.Pips[p] = pip
 		end
-		row.Value = W.Text(row, "note", "textDim")
-		row.Value:SetPoint("TOPLEFT", row, "TOPLEFT", 10, -25)
-		row.Value:SetWordWrap(false)
-		row.Buy = W.Button(row, "", function() act(D.Upgrade, u.id) end, { width = 76, height = 24, primary = true })
-		row.Buy:SetPoint("RIGHT", row, "RIGHT", -6, 0)
 		row.Max = W.Text(row, "label", "accent")
 		row.Max:SetPoint("RIGHT", row, "RIGHT", -12, 0)
 		row.Max:SetText(L["Max"])
