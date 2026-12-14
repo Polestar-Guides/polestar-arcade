@@ -597,7 +597,7 @@ local function render()
 
 	-- Deeper is darker (the driller and its sparks stay bright).
 	local depth = max(0, camY + VH / 2 - D.SKY)
-	dark:SetAlpha(min(0.45, depth / 500))
+	dark:SetAlpha(min(0.55, depth / 220))
 
 	-- The station's sign over its roof.
 	local sx, sy = (D.BASE_X1 - camX) * CELL + ox, (D.SKY - 2 - camY) * CELL - 14 + oy
@@ -1096,8 +1096,8 @@ local function build()
 	end
 	-- The lamp's beam (under everything), the body with its light top edge and shaded bottom, the
 	-- cabin with a window and its glint, the exhaust pipe, the tracks with their links, the drill bit.
-	rig.Beam = tex("BACKGROUND", 0, 1, 0.95, 0.7, 0.10)
-	rig.Beam:SetSize(26, 8)
+	rig.Beam = tex("BACKGROUND", 0, 1, 0.95, 0.7, 0.22)
+	rig.Beam:SetSize(40, 10)
 	rig.Body = tex("ARTWORK", 1, 0.95, 0.72, 0.18)
 	rig.Body:SetPoint("TOPLEFT", rig, "TOPLEFT", 0, -5)
 	rig.Body:SetPoint("BOTTOMRIGHT", rig, "BOTTOMRIGHT", 0, 4)
