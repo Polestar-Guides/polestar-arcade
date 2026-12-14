@@ -47,6 +47,7 @@ src\game.lua
 src\automap.lua
 src\savegame.lua
 src\sound.lua
+src\keybinds.lua
 src\main.lua
 src\minimap.lua
 src\api.lua

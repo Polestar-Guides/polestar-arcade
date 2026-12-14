@@ -87,22 +87,75 @@ function UI.QuickLoad() return UI.LoadSlot("quick") end
 ------------------------------------------------------------------------ input
 local inp = G.input
 local held = {}
+local KB = PolestarArcadeKeybinds
+local L = (Polestar and Polestar.L) or setmetatable({}, { __index = function(_, k) return k end })
 
--- The arrows, Ctrl, Space, Shift and Alt always do the same, and the game's
--- command keys (Esc, Enter, Tab, P, Pause, F6, F9) are never taken. The
--- letters and weapon keys come from db.keys: "qwerty" (the default) and
--- "azerty" set them; "wow" takes the keys the character moves with in WoW and
--- those of action buttons 1-7, so a French, Belgian or any other keyboard
--- plays as it does in WoW, with the QWERTY letters filling whatever no WoW key
--- took. A WoW movement key may take M (automap) and F (use); a weapon key may
--- not.
+-- The arrows, Ctrl, Space, Shift and Alt are the default fixed bindings, and
+-- the letters and weapon keys come from db.keys ("qwerty", "azerty", or "wow").
+-- Per-action custom overrides in db.keybinds layer cleanly on top of any preset:
+--   db.keybinds[actionId] = "KEY"  -> replaces that action's default key(s)
+--   db.keybinds[actionId] = false  -> explicitly unbound
 local ACTIONS = { "forward", "back", "left", "right", "strafeleft", "straferight", "strafe", "run", "fire", "use" }
+local HOLD_ACTIONS = {}
+for _, a in ipairs(ACTIONS) do HOLD_ACTIONS[a] = true end
+
+local WEAPON_SLOT_BY_ID = {
+	weapon1 = 0, weapon2 = 1, weapon3 = 2, weapon4 = 3,
+	weapon5 = 4, weapon6 = 5, weapon7 = 6,
+}
+local WEAPON_ID_BY_SLOT = {
+	[0] = "weapon1", [1] = "weapon2", [2] = "weapon3", [3] = "weapon4",
+	[4] = "weapon5", [5] = "weapon6", [6] = "weapon7",
+}
+
+local FREEDOOM_ACTIONS = {
+	{ id = "forward", label = L["Move Forward"], group = L["Movement"] },
+	{ id = "back", label = L["Move Backward"], group = L["Movement"] },
+	{ id = "strafeleft", label = L["Strafe Left"], group = L["Movement"] },
+	{ id = "straferight", label = L["Strafe Right"], group = L["Movement"] },
+	{ id = "left", label = L["Turn Left"], group = L["Movement"] },
+	{ id = "right", label = L["Turn Right"], group = L["Movement"] },
+	{ id = "run", label = L["Run / Walk"], group = L["Movement"] },
+	{ id = "strafe", label = L["Strafe Modifier"], group = L["Movement"] },
+	{ id = "fire", label = L["Fire"], group = L["Combat & Actions"] },
+	{ id = "use", label = L["Use / Open"], group = L["Combat & Actions"] },
+	{ id = "automap", label = L["Automap"], group = L["Combat & Actions"] },
+	{ id = "pause", label = L["Pause"], group = L["Combat & Actions"] },
+	{ id = "menu", label = L["Menu"], group = L["Combat & Actions"] },
+	{ id = "quicksave", label = L["Quick Save"], group = L["Combat & Actions"] },
+	{ id = "quickload", label = L["Quick Load"], group = L["Combat & Actions"] },
+	{ id = "weapon1", label = L["Weapon 1 (Fist / Chainsaw)"], group = L["Weapons"] },
+	{ id = "weapon2", label = L["Weapon 2 (Pistol)"], group = L["Weapons"] },
+	{ id = "weapon3", label = L["Weapon 3 (Shotgun)"], group = L["Weapons"] },
+	{ id = "weapon4", label = L["Weapon 4 (Chaingun)"], group = L["Weapons"] },
+	{ id = "weapon5", label = L["Weapon 5 (Rocket Launcher)"], group = L["Weapons"] },
+	{ id = "weapon6", label = L["Weapon 6 (Plasma Rifle)"], group = L["Weapons"] },
+	{ id = "weapon7", label = L["Weapon 7 (BFG)"], group = L["Weapons"] },
+}
+
 local FIXED = {
 	UP = "forward", DOWN = "back", LEFT = "left", RIGHT = "right",
 	LCTRL = "fire", RCTRL = "fire", SPACE = "use",
 	LSHIFT = "run", RSHIFT = "run", LALT = "strafe", RALT = "strafe",
 }
+local FIXED_BY_ACTION = {
+	forward = { "UP" },
+	back = { "DOWN" },
+	left = { "LEFT" },
+	right = { "RIGHT" },
+	fire = { "LCTRL", "RCTRL" },
+	use = { "SPACE" },
+	run = { "LSHIFT", "RSHIFT" },
+	strafe = { "LALT", "RALT" },
+}
 local COMMANDS = { ESCAPE = true, ENTER = true, TAB = true, P = true, PAUSE = true, F6 = true, F9 = true }
+local COMMAND_DEFAULTS = {
+	automap = { "TAB", "M" },
+	pause = { "P", "PAUSE" },
+	menu = { "ESCAPE" },
+	quicksave = { "F6" },
+	quickload = { "F9" },
+}
 local NOT_WEAPONS = { M = true, F = true }
 local LETTERS = {
 	qwerty = { forward = { "W" }, back = { "S" }, strafeleft = { "A" }, straferight = { "D" }, left = { "Q" }, right = { "E" }, use = { "F" } },
@@ -119,11 +172,13 @@ local MODIFIERS = { ALT = true, CTRL = true, SHIFT = true, META = true }
 local function unreachable(key)
 	return key:find("^BUTTON%d") or key:find("^MOUSEWHEEL") or key:find("^PAD")
 end
-UI.KEYS_HELP = "/doom keys wow|qwerty|azerty - wow: the keys your character moves with"
+UI.KEYS_HELP = "/doom keys [wow|qwerty|azerty|reset] - open keybinds or pick a preset"
 UI.KEYS = { wow = "the keys your character moves with", qwerty = "WASD, Q/E turn", azerty = "ZQSD, A/E turn" }
 
--- key -> an action of ACTIONS, or a weapon slot 0-6
+-- key -> an action string (hold or command), or a weapon slot 0-6
 local keymap = {}
+-- actionId -> ordered list of active keys bound to it
+local activeKeysByAction = {}
 
 -- The unmodified keyboard keys bound to a WoW binding (a key held with Shift
 -- is the game's run, so SHIFT-2 is never weapon 2).
@@ -143,44 +198,98 @@ local function keysMode()
 	return db and UI.KEYS[db.keys] and db.keys or defaults.keys
 end
 
+local function mappedValue(actionId)
+	if WEAPON_SLOT_BY_ID[actionId] ~= nil then return WEAPON_SLOT_BY_ID[actionId] end
+	return actionId
+end
+
 local function buildKeys()
-	local keymap = {}
-	local function free(key)
-		return keymap[key] == nil and not FIXED[key] and not COMMANDS[key]
+	local map = {}
+	local byAction = {}
+	local custom = (db and type(db.keybinds) == "table") and db.keybinds or nil
+
+	local function record(actionId, key)
+		map[key] = mappedValue(actionId)
+		byAction[actionId] = byAction[actionId] or {}
+		byAction[actionId][#byAction[actionId] + 1] = key
 	end
+
+	-- Pass 1: explicit custom overrides always win over every default.
+	if custom then
+		for _, spec in ipairs(FREEDOOM_ACTIONS) do
+			local v = custom[spec.id]
+			if type(v) == "string" and v ~= "" and map[v] == nil then
+				record(spec.id, v)
+			end
+		end
+	end
+
+	local function isOverridden(actionId)
+		return custom ~= nil and custom[actionId] ~= nil
+	end
+
+	local function freeDefault(key)
+		return map[key] == nil and not FIXED[key] and not COMMANDS[key]
+	end
+
 	local mode = keysMode()
 	local fromWow = {}
 	if mode == "wow" then
 		for action, binding in pairs(WOW) do
-			for _, key in ipairs(wowKeys(binding)) do
-				if free(key) then keymap[key] = action; fromWow[action] = true end
+			if not isOverridden(action) then
+				for _, key in ipairs(wowKeys(binding)) do
+					if freeDefault(key) then record(action, key); fromWow[action] = true end
+				end
 			end
 		end
 		for slot = 0, 6 do
-			for _, key in ipairs(wowKeys("ACTIONBUTTON" .. (slot + 1))) do
-				if free(key) and not NOT_WEAPONS[key] then keymap[key] = slot; fromWow[slot] = true end
+			local wid = WEAPON_ID_BY_SLOT[slot]
+			if not isOverridden(wid) then
+				for _, key in ipairs(wowKeys("ACTIONBUTTON" .. (slot + 1))) do
+					if freeDefault(key) and not NOT_WEAPONS[key] then record(wid, key); fromWow[slot] = true end
+				end
 			end
 		end
 	end
+
+	-- Pass 2: preset letter and weapon defaults (primary keys first).
 	for action, keys in pairs(LETTERS[mode] or LETTERS.qwerty) do
-		if not fromWow[action] then
+		if not isOverridden(action) and not fromWow[action] then
 			for _, key in ipairs(keys) do
-				if free(key) then keymap[key] = action end
+				if freeDefault(key) then record(action, key) end
 			end
 		end
 	end
 	for slot, keys in ipairs(WEAPONS[mode] or WEAPONS.qwerty) do
-		if not fromWow[slot - 1] then
+		local wid = WEAPON_ID_BY_SLOT[slot - 1]
+		if not isOverridden(wid) and not fromWow[slot - 1] then
 			for _, key in ipairs(keys) do
-				if free(key) then keymap[key] = slot - 1 end
+				if freeDefault(key) then record(wid, key) end
 			end
 		end
 	end
-	return keymap
+
+	-- Pass 3: fixed defaults (arrows, Ctrl, Space, Shift, Alt) and command defaults (Tab/M, P/Pause, Esc, F6, F9).
+	for action, keys in pairs(FIXED_BY_ACTION) do
+		if not isOverridden(action) then
+			for _, key in ipairs(keys) do
+				if map[key] == nil then record(action, key) end
+			end
+		end
+	end
+	for action, keys in pairs(COMMAND_DEFAULTS) do
+		if not isOverridden(action) then
+			for _, key in ipairs(keys) do
+				if map[key] == nil then record(action, key) end
+			end
+		end
+	end
+
+	return map, byAction
 end
 
 local function actionOf(key)
-	return FIXED[key] or keymap[key]
+	return keymap[key]
 end
 
 local function setAction(action, down)
@@ -192,7 +301,7 @@ local function OnKeyDown(self, key)
 	held[key] = true
 	local action = actionOf(key)
 	if G.state == "level" and not G.paused then
-		if type(action) == "string" then
+		if HOLD_ACTIONS[action] then
 			setAction(action, true)
 			return
 		end
@@ -200,38 +309,40 @@ local function OnKeyDown(self, key)
 			D.AM.Zoom(1)
 		elseif D.AM.active and (key == "-" or key == "MINUS" or key == "NUMPADMINUS") then
 			D.AM.Zoom(-1)
-		elseif action then
+		elseif type(action) == "number" then
 			inp.weapon = action
-		elseif key == "F6" then
+		elseif action == "quicksave" then
 			UI.QuickSave()
-		elseif key == "F9" then
+		elseif action == "quickload" then
 			UI.QuickLoad()
-		elseif key == "TAB" or key == "M" then
+		elseif action == "automap" then
 			D.AM.Toggle()
+		elseif action == "menu" then
+			G.OpenMenu()
+		elseif action == "pause" then
+			G.paused = not G.paused
 		elseif key == "ESCAPE" then
 			G.OpenMenu()
-		elseif key == "P" or key == "PAUSE" then
-			G.paused = not G.paused
 		end
 		return
 	end
 	if G.state == "level" and G.paused then
-		if key == "P" or key == "PAUSE" or key == "ESCAPE" then
+		if action == "pause" or action == "menu" or key == "ESCAPE" then
 			G.paused = false
 			G.keepPaused = false
-		elseif key == "F9" then
+		elseif action == "quickload" then
 			UI.QuickLoad()
 		end
 		return
 	end
-	if key == "F9" and (G.state == "menu" or G.state == "title") then
+	if action == "quickload" and (G.state == "menu" or G.state == "title") then
 		if UI.QuickLoad() then return end
 	end
 	if G.state == "menu" then
-		if action == "forward" then G.MenuKey("up")
-		elseif action == "back" then G.MenuKey("down")
-		elseif key == "ENTER" or key == "SPACE" or key == "LCTRL" then G.MenuKey("enter")
-		elseif key == "ESCAPE" or key == "BACKSPACE" then
+		if action == "forward" or key == "UP" then G.MenuKey("up")
+		elseif action == "back" or key == "DOWN" then G.MenuKey("down")
+		elseif key == "ENTER" or key == "SPACE" or key == "LCTRL" or action == "use" or action == "fire" then G.MenuKey("enter")
+		elseif key == "ESCAPE" or key == "BACKSPACE" or action == "menu" then
 			if G.menu.page == "main" and G.menuReturn ~= "level" then
 				UI.Close()
 			else
@@ -241,11 +352,11 @@ local function OnKeyDown(self, key)
 		return
 	end
 	if G.state == "title" then
-		if key == "ESCAPE" then UI.Close() else G.Continue() end
+		if key == "ESCAPE" or action == "menu" then UI.Close() else G.Continue() end
 		return
 	end
 	-- intermission / finale
-	if key == "ESCAPE" and G.state == "finale" then
+	if (key == "ESCAPE" or action == "menu") and G.state == "finale" then
 		G.state = "title"
 	elseif action == "use" or action == "fire" or key == "ENTER" then
 		G.Continue()
@@ -256,7 +367,7 @@ end
 local function OnKeyUp(self, key)
 	held[key] = nil
 	local action = actionOf(key)
-	if type(action) ~= "string" then return end
+	if not HOLD_ACTIONS[action] then return end
 	for k in pairs(held) do
 		if actionOf(k) == action then return end
 	end
@@ -270,9 +381,9 @@ local function clearInput()
 	looking = false
 end
 
--- The keys again (on opening, a new /doom keys, or UPDATE_BINDINGS, which
--- other addons' override bindings fire too): when any key's job changed,
--- nothing stays held; otherwise held keys and a mouse turn go on.
+-- The keys again (on opening, a new /doom keys, custom keybind change, or
+-- UPDATE_BINDINGS, which other addons' override bindings fire too): when any
+-- key's job changed, nothing stays held; otherwise held keys and a mouse turn go on.
 local function sameKeys(a, b)
 	for k, v in pairs(a) do
 		if b[k] ~= v then return false end
@@ -283,11 +394,127 @@ local function sameKeys(a, b)
 	return true
 end
 
+function UI.GetActionKeys(actionId)
+	return activeKeysByAction[actionId] or {}
+end
+
+function UI.GetActionKey(actionId)
+	local keys = activeKeysByAction[actionId]
+	return keys and keys[1] or nil
+end
+
+local function updateChromeHints()
+	local fmt = KB and KB.FormatKey or function(k) return k or "Unbound" end
+	local menuK = fmt(UI.GetActionKey("menu"))
+	local mapK = fmt(UI.GetActionKey("automap"))
+	local saveK = fmt(UI.GetActionKey("quicksave"))
+	local loadK = fmt(UI.GetActionKey("quickload"))
+	local pauseK = fmt(UI.GetActionKey("pause"))
+	if title then
+		title:SetText(string.format(
+			"Freedoom Arcade by petllama  |cff999999(%s: menu, %s: map, %s/%s: quick save/load, %s: pause)|r",
+			menuK, mapK, saveK, loadK, pauseK))
+	end
+	local dressed = Polestar and Polestar.Arcade and Polestar.Arcade.window
+	if frame and frame.psDressed and dressed and dressed.Note then
+		dressed.Note:SetText(string.format(
+			"3 levels of Freedoom Phase 1. %s: menu, %s: map, %s: pause, %s/%s: save/load.",
+			menuK, mapK, pauseK, saveK, loadK))
+	end
+end
+
 function UI.ApplyKeys()
-	local new = buildKeys()
-	if sameKeys(new, keymap) then return end
+	local new, byAction = buildKeys()
+	activeKeysByAction = byAction
+	if not sameKeys(new, keymap) then
+		clearInput()
+		keymap = new
+	end
+	updateChromeHints()
+end
+
+function UI.SetCustomKey(actionId, key)
+	if not db then return false end
+	db.keybinds = db.keybinds or {}
+	if key == false or key == nil then
+		db.keybinds[actionId] = false
+		UI.ApplyKeys()
+		return true, nil
+	end
+	if type(key) ~= "string" or key == "" then return false end
+	-- Deduplicate conflicts cleanly within Freedoom Arcade.
+	local conflictId = nil
+	for _, spec in ipairs(FREEDOOM_ACTIONS) do
+		local otherId = spec.id
+		if otherId ~= actionId then
+			if db.keybinds[otherId] == key then
+				db.keybinds[otherId] = false
+				conflictId = conflictId or otherId
+			elseif db.keybinds[otherId] == nil then
+				local keys = activeKeysByAction[otherId]
+				if keys and #keys == 1 and keys[1] == key then
+					db.keybinds[otherId] = false
+					conflictId = conflictId or otherId
+				end
+			end
+		end
+	end
+	db.keybinds[actionId] = key
+	UI.ApplyKeys()
+	return true, conflictId
+end
+
+function UI.ResetKeybinds()
+	if not db then return end
+	db.keybinds = nil
+	UI.ApplyKeys()
+end
+
+local kbSavedPause = nil
+local function onKeybindsOpen()
+	if not frame or not frame:IsShown() then return end
 	clearInput()
-	keymap = new
+	kbSavedPause = G.paused
+	if G.state == "level" then G.paused = true end
+	if not (InCombatLockdown and InCombatLockdown()) then
+		frame:EnableKeyboard(false)
+	end
+end
+
+local function onKeybindsClose()
+	if frame and not (InCombatLockdown and InCombatLockdown()) then
+		frame:EnableKeyboard(true)
+	end
+	if frame and frame:IsShown() and G.state == "level" and kbSavedPause ~= nil then
+		G.paused = kbSavedPause
+	end
+	kbSavedPause = nil
+end
+
+if KB then
+	KB.Register("freedoom", {
+		name = L["Freedoom Arcade"],
+		allowGamepad = false,
+		actions = FREEDOOM_ACTIONS,
+		presets = {
+			{ id = "qwerty", label = "QWERTY" },
+			{ id = "azerty", label = "AZERTY" },
+			{ id = "wow", label = L["WoW Keys"] },
+		},
+		getPreset = function() return keysMode() end,
+		setPreset = function(mode)
+			if db and UI.KEYS[mode] then
+				db.keys = mode
+				UI.ApplyKeys()
+			end
+		end,
+		getKey = function(actionId) return UI.GetActionKey(actionId) end,
+		getDisplayKeys = function(actionId) return KB.FormatKeyList(UI.GetActionKeys(actionId)) end,
+		setKey = function(actionId, key) return UI.SetCustomKey(actionId, key) end,
+		reset = function() UI.ResetKeybinds() end,
+		onOpen = onKeybindsOpen,
+		onClose = onKeybindsClose,
+	})
 end
 
 -- Once, in the default QWERTY mode, when the character moves forward in WoW
@@ -385,6 +612,17 @@ local function createFrame()
 	close:SetPoint("RIGHT", bar, "RIGHT", 2, 0)
 	close:SetScript("OnClick", function() UI.Close() end)
 
+	local keysBtn = CreateFrame("Button", nil, bar, "UIPanelButtonTemplate")
+	keysBtn:SetSize(46, 18)
+	keysBtn:SetText(L["Keys"])
+	keysBtn:SetPoint("RIGHT", close, "LEFT", -4, 0)
+	keysBtn:SetScript("OnClick", function()
+		if KB then KB.Open("freedoom", frame) end
+	end)
+
+	fpsText:ClearAllPoints()
+	fpsText:SetPoint("RIGHT", keysBtn, "LEFT", -8, 0)
+
 	view = CreateFrame("Frame", nil, frame)
 	view:SetPoint("TOPLEFT", frame, "TOPLEFT", 4, -24)
 	if view.SetClipsChildren then view:SetClipsChildren(true) end
@@ -420,14 +658,59 @@ local function createFrame()
 		running = false
 		clearInput()
 		if G.state == "level" then G.paused = true end
+		if KB then KB.OnOwnerHidden("freedoom") end
 	end)
 
 	Draw.Init(view)
 	applySize()
 	applyDetail()
 	R.Init()
-	frame.bg, frame.bar, frame.title, frame.fps, frame.close, frame.view = bg, bar, title, fpsText, close, view
+	frame.bg, frame.bar, frame.title, frame.fps, frame.close, frame.keysBtn, frame.view = bg, bar, title, fpsText, close, keysBtn, view
 	for _, fn in ipairs(UI.windowHooks) do pcall(fn, frame) end
+	UI.LayoutBar()
+end
+
+function UI.LayoutBar()
+	if not frame then return end
+	local bar = frame.bar
+	local dressed = Polestar and Polestar.Arcade and Polestar.Arcade.window
+	if frame.psDressed and dressed and dressed.Close then
+		local activeBtn = frame.psKeysBtn
+		if not activeBtn and Polestar.Widgets and type(Polestar.Widgets.Button) == "function" then
+			activeBtn = Polestar.Widgets.Button(bar, L["Keys"], function()
+				if KB then KB.Open("freedoom", frame) end
+			end, { width = 52, height = 18 })
+			frame.psKeysBtn = activeBtn
+		end
+		if activeBtn then
+			if frame.keysBtn then frame.keysBtn:Hide() end
+			activeBtn:ClearAllPoints()
+			activeBtn:SetPoint("RIGHT", dressed.Close, "LEFT", -6, 0)
+			activeBtn:Show()
+		elseif frame.keysBtn then
+			frame.keysBtn:ClearAllPoints()
+			frame.keysBtn:SetPoint("RIGHT", dressed.Close, "LEFT", -6, 0)
+			frame.keysBtn:Show()
+			activeBtn = frame.keysBtn
+		end
+		if frame.fps and frame.fps.ClearAllPoints and activeBtn then
+			frame.fps:ClearAllPoints()
+			frame.fps:SetPoint("RIGHT", activeBtn, "LEFT", -8, 0)
+		end
+		if dressed.Note and dressed.Note.SetPoint then
+			dressed.Note:SetPoint("RIGHT", frame.fps or activeBtn or dressed.Close, "LEFT", -8, 0)
+		end
+	elseif frame.keysBtn then
+		if frame.psKeysBtn then frame.psKeysBtn:Hide() end
+		frame.keysBtn:ClearAllPoints()
+		frame.keysBtn:SetPoint("RIGHT", frame.close, "LEFT", -4, 0)
+		frame.keysBtn:Show()
+		if frame.fps and frame.fps.ClearAllPoints then
+			frame.fps:ClearAllPoints()
+			frame.fps:SetPoint("RIGHT", frame.keysBtn, "LEFT", -8, 0)
+		end
+	end
+	updateChromeHints()
 end
 
 -- Called with the window once it is made (FreedoomArcadeAPI.OnWindow).
@@ -524,13 +807,21 @@ SlashCmdList.FREEDOOMARCADE = function(msg)
 		if cmd == "save" then UI.SaveSlot(slot) else UI.LoadSlot(slot) end
 	elseif cmd == "minimap" then
 		D.Minimap.Toggle()
-	elseif cmd == "keys" then
-		if UI.KEYS[arg] then
+	elseif cmd == "keys" or cmd == "keybinds" or cmd == "controls" then
+		if arg == "reset" then
+			UI.ResetKeybinds()
+			D.Print("keybinds reset to " .. keysMode() .. " defaults.")
+		elseif UI.KEYS[arg] then
 			db.keys = arg
 			UI.ApplyKeys()
-		end
-		if UI.KEYS[arg] or arg == "" then
+			if KB and KB.IsOpen("freedoom") then KB.Refresh() end
 			D.Print("keys: " .. keysMode() .. " (" .. UI.KEYS[keysMode()] .. ")")
+		elseif arg == "" then
+			if KB and KB.Open("freedoom", frame) then
+				D.Print("keys: " .. keysMode() .. " (" .. UI.KEYS[keysMode()] .. ")")
+			else
+				D.Print("keys: " .. keysMode() .. " (" .. UI.KEYS[keysMode()] .. ")")
+			end
 		else
 			D.Print(UI.KEYS_HELP)
 		end
@@ -597,6 +888,7 @@ loader:SetScript("OnEvent", function(self, event, name)
 	if db.minimapHidden == nil and not D.STANDALONE then db.minimapHidden = true end
 	G.alwaysRun = db.alwaysRun
 	D.Sound.enabled = db.sound
+	UI.ApplyKeys()
 	if D.Minimap then D.Minimap.Init(db) end
 	self:UnregisterEvent("ADDON_LOADED")
 end)

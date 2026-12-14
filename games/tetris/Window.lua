@@ -4,11 +4,178 @@
 -- menu), puts it away before a landing, and keeps one game open at a time.
 local T = PolestarTetris
 local L = Polestar.L
+local KB = PolestarArcadeKeybinds
 local tile = 20
 local frame, blocks, ghost, status, score, nextPreview, holdPreview, pauseButton
 local held, repeatAt = {}, {}
 local clock = 0
-local repeating = {LEFT=true, RIGHT=true, DOWN=true, PADDLEFT=true, PADDRIGHT=true, PADDDOWN=true}
+local keymap = {}
+local activeKeysByAction = {}
+local repeating = {}
+
+local TETRIS_ACTIONS = {
+ { id = "moveLeft", label = L["Move Left"], group = L["Controls"] },
+ { id = "moveRight", label = L["Move Right"], group = L["Controls"] },
+ { id = "softDrop", label = L["Soft Drop"], group = L["Controls"] },
+ { id = "hardDrop", label = L["Hard Drop"], group = L["Controls"] },
+ { id = "rotateCW", label = L["Rotate Clockwise"], group = L["Controls"] },
+ { id = "rotateCCW", label = L["Rotate Counter-CW"], group = L["Controls"] },
+ { id = "hold", label = L["Hold Piece"], group = L["Controls"] },
+ { id = "pause", label = L["Pause"], group = L["Controls"] },
+ { id = "newGame", label = L["New Game"], group = L["Controls"] },
+ { id = "close", label = L["Close Window"], group = L["Controls"] },
+}
+
+local DEFAULT_KEYS = {
+ moveLeft = { "LEFT", "PADDLEFT" },
+ moveRight = { "RIGHT", "PADDRIGHT" },
+ softDrop = { "DOWN", "PADDDOWN" },
+ hardDrop = { "SPACE", "PAD3", "PADDUP" },
+ rotateCW = { "UP", "X", "PAD1" },
+ rotateCCW = { "Z", "PAD2" },
+ hold = { "C", "LSHIFT", "PAD4", "PADLSHOULDER" },
+ pause = { "P", "PADFORWARD" },
+ newGame = { "N" },
+ close = { "ESCAPE", "PADRSHOULDER" },
+}
+
+local REPEAT_ACTIONS = { moveLeft = true, moveRight = true, softDrop = true }
+
+local function isPadKey(k)
+ return type(k) == "string" and k:find("^PAD") ~= nil
+end
+
+local function firstKeyboardKey(actionId)
+ local keys = activeKeysByAction[actionId]
+ if not keys then return nil end
+ for _, k in ipairs(keys) do
+  if not isPadKey(k) then return k end
+ end
+ return keys[1]
+end
+
+local function keyboardKeysOf(actionId)
+ local out = {}
+ for _, k in ipairs(activeKeysByAction[actionId] or {}) do
+  if not isPadKey(k) then out[#out + 1] = k end
+ end
+ return out
+end
+
+local function updateControlsLegend()
+ if not frame or not frame.KeyboardControls then return end
+ local custom = T.db and type(T.db.keybinds) == "table" and next(T.db.keybinds) ~= nil
+ if not custom then
+  frame.KeyboardControls:SetText(L["Arrows move\nX/Z rotate  |  C hold\nSpace hard drop\nP pause  |  N new game"])
+  return
+ end
+ local fmt = KB and KB.FormatKey or function(k) return k or "Unbound" end
+ local ml = fmt(firstKeyboardKey("moveLeft"))
+ local mr = fmt(firstKeyboardKey("moveRight"))
+ local sd = fmt(firstKeyboardKey("softDrop"))
+ local cw = fmt(firstKeyboardKey("rotateCW"))
+ local ccw = fmt(firstKeyboardKey("rotateCCW"))
+ local hd = fmt(firstKeyboardKey("hardDrop"))
+ local ho = fmt(firstKeyboardKey("hold"))
+ local pa = fmt(firstKeyboardKey("pause"))
+ local ng = fmt(firstKeyboardKey("newGame"))
+ frame.KeyboardControls:SetText(string.format(
+  "%s/%s/%s move\n%s/%s rotate  |  %s hold\n%s hard drop\n%s pause  |  %s new",
+  ml, mr, sd, cw, ccw, ho, hd, pa, ng))
+end
+
+local function rebuildKeys()
+ local map = {}
+ local byAction = {}
+ local custom = (T.db and type(T.db.keybinds) == "table") and T.db.keybinds or nil
+
+ local function record(actionId, key)
+  map[key] = actionId
+  byAction[actionId] = byAction[actionId] or {}
+  byAction[actionId][#byAction[actionId] + 1] = key
+ end
+
+ -- Pass 1: explicit custom overrides always win.
+ if custom then
+  for _, spec in ipairs(TETRIS_ACTIONS) do
+   local v = custom[spec.id]
+   if type(v) == "string" and v ~= "" and map[v] == nil then
+    record(spec.id, v)
+   end
+  end
+ end
+
+ -- Pass 2: defaults for non-overridden actions (and opposite device defaults when only keyboard or only gamepad was customized).
+ for _, spec in ipairs(TETRIS_ACTIONS) do
+  local id = spec.id
+  local ov = custom and custom[id]
+  if ov ~= false then
+   local ovIsStr = type(ov) == "string" and ov ~= ""
+   local ovIsPad = ovIsStr and isPadKey(ov)
+   for _, key in ipairs(DEFAULT_KEYS[id] or {}) do
+    if map[key] == nil then
+     if not ovIsStr or (isPadKey(key) ~= ovIsPad) then
+      record(id, key)
+     end
+    end
+   end
+  end
+ end
+
+ local rep = {}
+ for k, act in pairs(map) do
+  if REPEAT_ACTIONS[act] then rep[k] = true end
+ end
+
+ keymap = map
+ activeKeysByAction = byAction
+ repeating = rep
+ held, repeatAt = {}, {}
+ updateControlsLegend()
+end
+
+local function setCustomKey(actionId, key)
+ if not T.db then return false end
+ T.db.keybinds = T.db.keybinds or {}
+ if key == false or key == nil then
+  T.db.keybinds[actionId] = false
+  rebuildKeys()
+  return true, nil
+ end
+ if type(key) ~= "string" or key == "" then return false end
+ local wantPad = isPadKey(key)
+ local conflictId = nil
+ for _, spec in ipairs(TETRIS_ACTIONS) do
+  local otherId = spec.id
+  if otherId ~= actionId then
+   if T.db.keybinds[otherId] == key then
+    T.db.keybinds[otherId] = false
+    conflictId = conflictId or otherId
+   elseif T.db.keybinds[otherId] == nil then
+    local sameClass = {}
+    for _, k in ipairs(activeKeysByAction[otherId] or {}) do
+     if isPadKey(k) == wantPad then sameClass[#sameClass + 1] = k end
+    end
+    if #sameClass == 1 and sameClass[1] == key then
+     T.db.keybinds[otherId] = false
+     conflictId = conflictId or otherId
+    end
+   end
+  end
+ end
+ T.db.keybinds[actionId] = key
+ rebuildKeys()
+ return true, conflictId
+end
+
+local function resetKeybinds()
+ if not T.db then return end
+ T.db.keybinds = nil
+ rebuildKeys()
+end
+
+T.OnDBLoaded = rebuildKeys
+rebuildKeys()
 
 local function label(parent, text, x, y)
  local f = parent:CreateFontString(nil, "OVERLAY", "GameFontNormal")
@@ -77,21 +244,32 @@ local function render()
  score:SetText(L["Score %d\nLines %d\nLevel %d\nBest %d"]:format(g.score, g.lines, g.level, T.db.high))
  renderPreview(nextPreview, g.queue[1])
  renderPreview(holdPreview, g.hold)
- status:SetText(g.over and L["Game over — New game"] or (g.paused and L["Paused — press P or Start"] or ""))
+ local pauseText
+ if g.paused then
+  local pk = firstKeyboardKey("pause")
+  if pk and pk ~= "P" then
+   local fmt = KB and KB.FormatKey or function(k) return k end
+   pauseText = string.format("Paused — press %s or Start", fmt(pk))
+  else
+   pauseText = L["Paused — press P or Start"]
+  end
+ end
+ status:SetText(g.over and L["Game over — New game"] or (pauseText or ""))
  pauseButton:SetText(g.over and L["New game"] or (g.paused and L["Resume"] or L["Pause"]))
 end
 
 local function action(key)
- if key == "P" or key == "PADFORWARD" then T.Pause()
- elseif key == "N" then T.New()
- elseif key == "LEFT" or key == "PADDLEFT" then T.Move(-1, 0)
- elseif key == "RIGHT" or key == "PADDRIGHT" then T.Move(1, 0)
- elseif key == "DOWN" or key == "PADDDOWN" then T.SoftDrop()
- elseif key == "UP" or key == "X" or key == "PAD1" then T.Rotate(1)
- elseif key == "Z" or key == "PAD2" then T.Rotate(-1)
- elseif key == "SPACE" or key == "PAD3" or key == "PADDUP" then T.HardDrop()
- elseif key == "C" or key == "LSHIFT" or key == "PAD4" or key == "PADLSHOULDER" then T.Hold()
- elseif key == "ESCAPE" or key == "PADRSHOULDER" then PolestarTetrisAPI.Close(true) end
+ local act = keymap[key]
+ if act == "pause" then T.Pause()
+ elseif act == "newGame" then T.New()
+ elseif act == "moveLeft" then T.Move(-1, 0)
+ elseif act == "moveRight" then T.Move(1, 0)
+ elseif act == "softDrop" then T.SoftDrop()
+ elseif act == "rotateCW" then T.Rotate(1)
+ elseif act == "rotateCCW" then T.Rotate(-1)
+ elseif act == "hardDrop" then T.HardDrop()
+ elseif act == "hold" then T.Hold()
+ elseif act == "close" or key == "ESCAPE" then PolestarTetrisAPI.Close(true) end
  render()
 end
 
@@ -130,7 +308,10 @@ local function make()
   render()
  end)
  makeButton(f, L["New game"], 220, -388, 185, function() T.New(); render() end)
- makeButton(f, L["Close"], 220, -416, 185, function() PolestarTetrisAPI.Close(true) end)
+ f.KeysButton = makeButton(f, L["Keys"], 220, -416, 90, function()
+  if KB then KB.Open("tetris", f) end
+ end)
+ makeButton(f, L["Close"], 315, -416, 90, function() PolestarTetrisAPI.Close(true) end)
  blocks, ghost = {}, {}
  for y = 1, 20 do
   blocks[y], ghost[y] = {}, {}
@@ -157,7 +338,10 @@ local function make()
  end)
  f:SetScript("OnKeyUp", function(_, key) held[key] = nil end)
  f:SetScript("OnGamePadButtonUp", function(_, key) held[key] = nil end)
- f:SetScript("OnHide", function() held = {}; repeatAt = {}; T.CloseRun() end)
+ f:SetScript("OnHide", function()
+  held = {}; repeatAt = {}; T.CloseRun()
+  if KB then KB.OnOwnerHidden("tetris") end
+ end)
  f:SetScript("OnUpdate", function(_, dt)
   clock = clock + dt
   for key in pairs(held) do
@@ -184,6 +368,7 @@ PolestarTetrisAPI = {
  Open = function()
   if InCombatLockdown and InCombatLockdown() then return false end
   if not frame then make() end
+  rebuildKeys()
   if not T.Run() then T.New() end
   frame:Show()
   render()
@@ -205,5 +390,58 @@ Polestar.RegisterEvent("PLAYER_REGEN_DISABLED", function()
  PolestarTetrisAPI.Close(true)
  Polestar.Print(L["Tetris is saved and paused for the fight: type %s to continue."]:format("/polestar tetris"))
 end)
+
+local kbSavedPause = nil
+if KB then
+ KB.Register("tetris", {
+  name = L["Tetris"],
+  allowGamepad = true,
+  actions = TETRIS_ACTIONS,
+  getKey = function(actionId) return firstKeyboardKey(actionId) end,
+  getDisplayKeys = function(actionId)
+   local ov = T.db and type(T.db.keybinds) == "table" and T.db.keybinds[actionId]
+   if ov == false then return KB.FormatKey(false) end
+   if type(ov) == "string" and ov ~= "" then return KB.FormatKey(ov) end
+   local kbKeys = keyboardKeysOf(actionId)
+   if #kbKeys > 0 then return KB.FormatKeyList(kbKeys) end
+   return KB.FormatKeyList(activeKeysByAction[actionId])
+  end,
+  setKey = function(actionId, key)
+   local ok, conflictId = setCustomKey(actionId, key)
+   if frame and frame:IsShown() then render() end
+   return ok, conflictId
+  end,
+  reset = function()
+   resetKeybinds()
+   if frame and frame:IsShown() then render() end
+  end,
+  onOpen = function()
+   if not frame or not frame:IsShown() then return end
+   held, repeatAt = {}, {}
+   local g = T.Run()
+   kbSavedPause = g and g.paused or false
+   if g and not g.over and not g.paused then
+    g.paused = true
+    render()
+   end
+   if not (InCombatLockdown and InCombatLockdown()) then
+    frame:EnableKeyboard(false)
+    if frame.EnableGamePadButton then frame:EnableGamePadButton(false) end
+   end
+  end,
+  onClose = function()
+   if frame and not (InCombatLockdown and InCombatLockdown()) then
+    frame:EnableKeyboard(true)
+    if frame.EnableGamePadButton then frame:EnableGamePadButton(true) end
+   end
+   local g = T.Run()
+   if frame and frame:IsShown() and g and not g.over and kbSavedPause == false then
+    g.paused = false
+    render()
+   end
+   kbSavedPause = nil
+  end,
+ })
+end
 
 Polestar.Arcade.Register("tetris", PolestarTetrisAPI)

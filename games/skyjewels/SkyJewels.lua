@@ -5,6 +5,7 @@
 local ADDON, game = ...
 local ns = Polestar
 local Board, L = game.SkyJewelsBoard, ns.L
+local KB = PolestarArcadeKeybinds
 local SkyJewels = { title = L["Sky Jewels"], command = "/polestar jewels" }
 
 local CELL, SIDE, SIDEBAR_X = 46, 134, 354
@@ -24,6 +25,89 @@ local frame, state, selected, soundHandle
 local slots, motion
 local ticker, wasOnTaxi
 local readout, render
+
+local SJ_ACTIONS = {
+	{ id = "retry", label = L["Retry Level"], group = L["Shortcuts"] },
+	{ id = "mute", label = L["Toggle Sound"], group = L["Shortcuts"] },
+	{ id = "next", label = L["Next / Retry (Result)"], group = L["Shortcuts"] },
+	{ id = "close", label = L["Close Window"], group = L["Shortcuts"] },
+}
+local SJ_DEFAULTS = {
+	close = "ESCAPE",
+}
+local sjKeymap = {}
+local sjKeyByAction = {}
+
+local function sjDB(create)
+	local root = _G.Polestar_ArcadeDB
+	if type(root) ~= "table" then
+		if not create then return nil end
+		root = {}
+		_G.Polestar_ArcadeDB = root
+	end
+	if type(root.skyJewelsKeybinds) ~= "table" then
+		if not create then return nil end
+		root.skyJewelsKeybinds = {}
+	end
+	return root.skyJewelsKeybinds
+end
+
+local function rebuildSJKeys()
+	local map, byAction = {}, {}
+	local custom = sjDB(false)
+	local hasCustom = false
+	for _, spec in ipairs(SJ_ACTIONS) do
+		local id = spec.id
+		local ov = custom and custom[id]
+		if type(ov) == "string" and ov ~= "" and map[ov] == nil then
+			map[ov] = id
+			byAction[id] = ov
+			hasCustom = true
+		elseif ov == nil then
+			local def = SJ_DEFAULTS[id]
+			if def and map[def] == nil then
+				map[def] = id
+				byAction[id] = def
+			end
+		end
+	end
+	sjKeymap = map
+	sjKeyByAction = byAction
+	if frame and not (InCombatLockdown and InCombatLockdown()) then
+		frame:EnableKeyboard(hasCustom)
+	end
+end
+
+local function setSJKey(actionId, key)
+	local custom = sjDB(true)
+	if key == false or key == nil then
+		custom[actionId] = false
+		rebuildSJKeys()
+		return true, nil
+	end
+	if type(key) ~= "string" or key == "" then return false end
+	local conflictId = nil
+	for _, spec in ipairs(SJ_ACTIONS) do
+		local otherId = spec.id
+		if otherId ~= actionId then
+			if custom[otherId] == key or (custom[otherId] == nil and SJ_DEFAULTS[otherId] == key) then
+				custom[otherId] = false
+				conflictId = conflictId or otherId
+			end
+		end
+	end
+	custom[actionId] = key
+	rebuildSJKeys()
+	return true, conflictId
+end
+
+local function resetSJKeys()
+	local root = _G.Polestar_ArcadeDB
+	if type(root) == "table" then root.skyJewelsKeybinds = nil end
+	rebuildSJKeys()
+end
+
+rebuildSJKeys()
 
 local function stopSound()
 	if soundHandle and StopSound then StopSound(soundHandle) end
@@ -283,13 +367,48 @@ local function build()
 		self:SetScript("OnUpdate", nil)
 		selectTile(nil)
 		stopSound()
+		if KB then KB.OnOwnerHidden("skyjewels") end
 	end)
 	f:SetScript("OnShow", function()
 		if ns.Compat.InCombat() then onCombat(); return end
 		ns.RegisterEvent("PLAYER_REGEN_DISABLED", onCombat)
+		rebuildSJKeys()
 		status()
 		render(state.tiles)
 		readout()
+	end)
+	f:SetScript("OnKeyDown", function(self, key)
+		local act = sjKeymap[key]
+		if not act then
+			if self.SetPropagateKeyboardInput and not (InCombatLockdown and InCombatLockdown()) then
+				self:SetPropagateKeyboardInput(true)
+			end
+			return
+		end
+		if self.SetPropagateKeyboardInput and not (InCombatLockdown and InCombatLockdown()) then
+			self:SetPropagateKeyboardInput(false)
+		end
+		if act == "close" then
+			SkyJewels.Close()
+		elseif act == "retry" then
+			if state and not Board.Won(state) then
+				motion = nil
+				self:SetScript("OnUpdate", nil)
+				stopSound()
+				start(state.level)
+			end
+		elseif act == "mute" then
+			local s = ns.CharState()
+			s.skyJewelsMuted = not s.skyJewelsMuted
+			W.SetButtonText(self.Mute, s.skyJewelsMuted and L["Sound off"] or L["Sound on"])
+			stopSound()
+		elseif act == "next" then
+			if state and self.Result and self.Result:IsShown() then
+				local level = state.level
+				if Board.Won(state) then level = level % #Board.levels + 1 end
+				start(level)
+			end
+		end
 	end)
 
 	local function label(role, color, x, y, text)
@@ -328,8 +447,13 @@ local function build()
 		stopSound()
 	end, { height = 23 })
 	mute:SetPoint("RIGHT", f.Restart, "LEFT", -6, 0)
-	header:SetPoint("TOPRIGHT", mute, "LEFT", -6, 19)
+	local keysBtn = W.Button(f, L["Keys"], function()
+		if KB then KB.Open("skyjewels", f) end
+	end, { height = 23 })
+	keysBtn:SetPoint("RIGHT", mute, "LEFT", -6, 0)
+	header:SetPoint("TOPRIGHT", keysBtn, "LEFT", -6, 19)
 	f.Mute = mute
+	f.KeysButton = keysBtn
 
 	local board = CreateFrame("Frame", nil, f)
 	board:SetSize(Board.size * CELL, Board.size * CELL)
@@ -451,6 +575,30 @@ function SkyJewels.Close()
 	if not SkyJewels.IsOpen() then return false end
 	frame:Hide()
 	return true
+end
+
+if KB then
+	KB.Register("skyjewels", {
+		name = L["Sky Jewels"],
+		note = L["Sky Jewels is played with the mouse (click adjacent relics to swap). Optional shortcuts:"],
+		allowGamepad = false,
+		actions = SJ_ACTIONS,
+		getKey = function(actionId) return sjKeyByAction[actionId] end,
+		getDisplayKeys = function(actionId) return KB.FormatKey(sjKeyByAction[actionId]) end,
+		setKey = function(actionId, key) return setSJKey(actionId, key) end,
+		reset = function() resetSJKeys() end,
+		onOpen = function()
+			rebuildSJKeys()
+			if frame and not (InCombatLockdown and InCombatLockdown()) then
+				frame:EnableKeyboard(false)
+			end
+		end,
+		onClose = function()
+			if frame and frame:IsShown() then
+				rebuildSJKeys()
+			end
+		end,
+	})
 end
 
 ns.Arcade.Register("skyjewels", SkyJewels)
