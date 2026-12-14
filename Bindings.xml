@@ -1,0 +1,21 @@
+<Bindings>
+	<Binding name="POLESTAR_ARCADE_FREEDOOM" header="POLESTAR_ARCADE" category="Polestar">
+		if Polestar and Polestar.Arcade then
+			if Polestar.Arcade.IsOpen("freedoom") then Polestar.Arcade.PutAway() else Polestar.Arcade.Open("freedoom") end
+		elseif FreedoomArcadeAPI then
+			if FreedoomArcadeAPI.IsOpen() then FreedoomArcadeAPI.Close(true) else FreedoomArcadeAPI.Open() end
+		end
+	</Binding>
+	<Binding name="POLESTAR_ARCADE_SKYJEWELS" category="Polestar">
+		if Polestar and Polestar.Arcade then
+			if Polestar.Arcade.IsOpen("skyjewels") then Polestar.Arcade.PutAway() else Polestar.Arcade.Open("skyjewels") end
+		end
+	</Binding>
+	<Binding name="POLESTAR_ARCADE_TETRIS" category="Polestar">
+		if Polestar and Polestar.Arcade then
+			if Polestar.Arcade.IsOpen("tetris") then Polestar.Arcade.PutAway() else Polestar.Arcade.Open("tetris") end
+		elseif PolestarTetrisAPI then
+			if PolestarTetrisAPI.IsOpen() then PolestarTetrisAPI.Close(true) else PolestarTetrisAPI.Open() end
+		end
+	</Binding>
+</Bindings>

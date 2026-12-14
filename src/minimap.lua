@@ -129,6 +129,9 @@ local function buildRows()
 	local canSave = UI.CanSave()
 	addRow(rows, "title", "Freedoom Arcade")
 	addRow(rows, "item", open and "Close game" or "Open game", function() UI.Toggle() end)
+	if PolestarArcadeKeybinds then
+		addRow(rows, "item", "Keybinds...", function() PolestarArcadeKeybinds.Open("freedoom", UI.Window()) end)
+	end
 	addRow(rows, "item", "Quick save  |cff888888(F6)|r", function() UI.SaveSlot("quick") end, canSave)
 	local qi = UI.SaveInfo("quick")
 	addRow(rows, "item", "Quick load  |cff888888" .. (qi or "(empty)") .. "|r", function() UI.LoadSlot("quick") end, qi ~= nil)

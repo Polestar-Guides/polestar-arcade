@@ -40,6 +40,7 @@ function API.OnWindow(fn)
 	local frame = UI.Window()
 	if frame then
 		pcall(fn, frame)
+		if UI.LayoutBar then UI.LayoutBar() end
 	else
 		UI.windowHooks[#UI.windowHooks + 1] = fn
 	end

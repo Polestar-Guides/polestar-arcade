@@ -14,6 +14,7 @@ CHANGELOG_PATH = "CHANGELOG.md"
 
 ROOT_FILES = [
     "Polestar_Arcade.toc",
+    "Bindings.xml",
     "LICENSE",
     "CREDITS.md",
     "LICENSE-GPL-3.0.txt",

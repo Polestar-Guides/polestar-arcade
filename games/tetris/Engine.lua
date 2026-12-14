@@ -22,6 +22,7 @@ saved:SetScript("OnEvent", function(_, _, name)
   db.run.paused, db.run.needsRespawn = true, true
  end
  T.db = db
+ if T.OnDBLoaded then T.OnDBLoaded() end
  saved:UnregisterEvent("ADDON_LOADED")
 end)
 
