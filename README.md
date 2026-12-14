@@ -33,6 +33,8 @@ Falling blocks, the modern way: a ghost piece, Next and Hold, wall kicks, combos
 
 ### Deep Driller, by kraemernet
 
+![Deep Driller's window: the driller in a tunnel 400 m down, where the sandstone turns to grey stone, with its fuel, hull and cargo beside the claim](docs/deep-driller.png)
+
 A digging game. Drive your driller into the ground and drill for coal, copper, tin, iron, silver, gold, moonstone, star sapphire and dragon glass. Sell the ore at the station on the surface, refuel, repair, and upgrade the drill, hull, fuel tank, cargo bay and thruster. Watch out for lava, gas pockets and hard landings, and keep enough fuel to get back up. Deep under the claim lies the Ember Heart: bring it up to win. Your run is kept for the whole account.
 
 ## Install
