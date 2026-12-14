@@ -597,7 +597,7 @@ local function render()
 
 	-- Deeper is darker (the driller and its sparks stay bright).
 	local depth = max(0, camY + VH / 2 - D.SKY)
-	dark:SetAlpha(min(0.55, depth / 220))
+	dark:SetAlpha(min(0.6, depth / 50))
 
 	-- The station's sign over its roof.
 	local sx, sy = (D.BASE_X1 - camX) * CELL + ox, (D.SKY - 2 - camY) * CELL - 14 + oy
