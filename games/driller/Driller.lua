@@ -1,4 +1,4 @@
--- Deep Driller, a digging game in Polestar Arcade (games/driller).
+-- Deep Driller by kraemernet, a digging game in Polestar Arcade (games/driller).
 -- GPL-3.0-only: see CREDITS.md.
 -- The window, its keys and the station's shop; DrillerEngine.lua holds the rules. The window is drawn
 -- with Polestar's widgets and theme. Polestar's Maps/Arcade.lua opens it (the flight card,

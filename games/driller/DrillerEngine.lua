@@ -1,4 +1,4 @@
--- Deep Driller, a digging game in Polestar Arcade (games/driller).
+-- Deep Driller by kraemernet, a digging game in Polestar Arcade (games/driller).
 -- GPL-3.0-only: see CREDITS.md.
 -- The rules, with no frames: a world of cells, the drill's physics, the station's shop and the saved run.
 -- Positions are in cells (x right, y down), the drill a box SIZE cells wide whose top left is (x, y).
