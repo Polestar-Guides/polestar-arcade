@@ -318,7 +318,7 @@ local function addFlash(r, g, b, a)
 	fx.flash = max(fx.flash, a)
 end
 
-local function dirtAt(wx, wy)
+local function dirtAt(_, wy)
 	local depth = wy - D.SKY
 	local r, g, b = dirtColor(depth)
 	local s = 1 - min(0.45, max(0, depth) / 700)
@@ -338,7 +338,7 @@ local function explosion(wx, wy, big)
 end
 
 -- What the game's events look like.
-local function fxEvent(key, a, b)
+local function fxEvent(key, a)
 	local r = D.Run()
 	local cx, cy = r.x + SIZE / 2, r.y + SIZE / 2
 	if key == "ORE" or key == "CORE" then
@@ -1057,19 +1057,19 @@ local function build()
 	sun:SetPoint("CENTER", sky.sun, "CENTER")
 	local CLOUDS = { { 1, 0.5, 0.35 }, { 9, 1.6, 0.22 }, { 15, 0.3, 0.3 }, { 21, 1.2, 0.18 } }
 	for _, c in ipairs(CLOUDS) do
-		local f = CreateFrame("Frame", nil, skyLayer)
-		f:SetSize(60, 20)
+		local cloud = CreateFrame("Frame", nil, skyLayer)
+		cloud:SetSize(60, 20)
 		for _, p in ipairs({ { 0, 8, 44, 10 }, { 8, 2, 22, 10 }, { 22, 0, 16, 12 } }) do
-			local t = f:CreateTexture(nil, "ARTWORK")
+			local t = cloud:CreateTexture(nil, "ARTWORK")
 			t:SetColorTexture(1, 1, 1, 0.85)
-			t:SetPoint("TOPLEFT", f, "TOPLEFT", p[1], -p[2])
+			t:SetPoint("TOPLEFT", cloud, "TOPLEFT", p[1], -p[2])
 			t:SetSize(p[3], p[4])
 		end
-		local s = f:CreateTexture(nil, "BORDER")
+		local s = cloud:CreateTexture(nil, "BORDER")
 		s:SetColorTexture(0.82, 0.88, 0.95, 0.85)
-		s:SetPoint("TOPLEFT", f, "TOPLEFT", 2, -16)
+		s:SetPoint("TOPLEFT", cloud, "TOPLEFT", 2, -16)
 		s:SetSize(40, 3)
-		sky.clouds[#sky.clouds + 1] = { f = f, x = c[1], y = c[2], speed = c[3] }
+		sky.clouds[#sky.clouds + 1] = { f = cloud, x = c[1], y = c[2], speed = c[3] }
 	end
 	local top = CreateFrame("Frame", nil, view)
 	top:SetAllPoints(view)
@@ -1292,7 +1292,7 @@ local function build()
 		pcall(emitters, dt, D.Run())
 		render()
 	end)
-	f:SetScript("OnHide", function(self)
+	f:SetScript("OnHide", function()
 		held = {}
 		Driller.SavePosition()
 		D.Save()
@@ -1320,10 +1320,10 @@ end
 
 local function placeWindow()
 	local pos = D.db.pos
-	local fx, fy = 0.5, 0.52
+	local sx, sy = 0.5, 0.52
 	if type(pos) == "table" and pos[1] == "share" then
 		local x, y = tonumber(pos[2]), tonumber(pos[3])
-		if x and y and x >= 0 and x <= 1 and y >= 0 and y <= 1 then fx, fy = x, y end
+		if x and y and x >= 0 and x <= 1 and y >= 0 and y <= 1 then sx, sy = x, y end
 	end
 	local s, us = frame:GetEffectiveScale(), UIParent:GetEffectiveScale()
 	local w, h = UIParent:GetWidth(), UIParent:GetHeight()
@@ -1335,8 +1335,8 @@ local function placeWindow()
 	-- Kept whole on the screen.
 	local k = s / us
 	local halfW, halfH = FRAME_W * k / 2, FRAME_H * k / 2
-	local x = max(halfW, min(w - halfW, fx * w))
-	local y = max(halfH, min(h - halfH, fy * h))
+	local x = max(halfW, min(w - halfW, sx * w))
+	local y = max(halfH, min(h - halfH, sy * h))
 	frame:SetPoint("CENTER", UIParent, "BOTTOMLEFT", x / k, y / k)
 end
 
