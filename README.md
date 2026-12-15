@@ -1,6 +1,6 @@
 # Polestar Arcade
 
-**Three games to play on a long flight in World of Warcraft: Forever.** Freedoom Arcade, Sky Jewels and Tetris, built into [Polestar](https://github.com/Polestar-Guides/polestar)'s flight timer. Take off, pick a game, and Polestar puts it away before you land.
+**Four games to play on a long flight in World of Warcraft: Forever.** Freedoom Arcade, Sky Jewels, Tetris and Deep Driller, built into [Polestar](https://github.com/Polestar-Guides/polestar)'s flight timer. Take off, pick a game, and Polestar puts it away before you land.
 
 ![Polestar's flight timer asking "Play a game while you fly?" with a button for each game](docs/flight-card.png)
 
@@ -31,6 +31,12 @@ Your level is saved per character.
 
 Falling blocks, the modern way: a ghost piece, Next and Hold, wall kicks, combos and back-to-back bonuses. It speeds up every ten lines. Tetris also plays with a gamepad. Your run and your best score are kept for the whole account, so you can carry on with another character on the next flight.
 
+### Deep Driller, by hologramm0220
+
+![Deep Driller's window: the driller in a tunnel 400 m down, where the sandstone turns to grey stone, with its fuel, hull and cargo beside the claim](docs/deep-driller.png)
+
+A digging game. Drive your driller into the ground and drill for coal, copper, tin, iron, silver, gold, moonstone, star sapphire and dragon glass. Sell the ore at the station on the surface, refuel, repair, and upgrade the drill, hull, fuel tank, cargo bay and thruster. Watch out for lava, gas pockets and hard landings, and keep enough fuel to get back up. Deep under the claim lies the Ember Heart: bring it up to win. Your run is kept for the whole account.
+
 ## Install
 
 Install [Polestar](https://github.com/Polestar-Guides/polestar) first. Then get Polestar Arcade one of three ways:
@@ -52,12 +58,13 @@ Then restart the game; a `/reload` doesn't pick up a new addon folder. Leave **P
 | `/polestar arcade` | Freedoom Arcade |
 | `/polestar jewels` | Sky Jewels |
 | `/polestar tetris` | Tetris |
+| `/polestar drill` | Deep Driller |
 
 **When you land.** Ten seconds before the flight ends, the game is saved, paused and closed, so your keys are your character's again. A fight or a loading screen does the same. Chat tells you how to carry on.
 
 **Which game the card offers first** is under Polestar's settings, **Integrations > Flight arcade**. Choose **None** there to switch the card off.
 
-**With a gamepad.** When the game's gamepad interface is on, the card offers Tetris only. Freedoom Arcade and Sky Jewels play with the keyboard and mouse.
+**With a gamepad.** When the game's gamepad interface is on, the card offers Tetris only. Freedoom Arcade, Sky Jewels and Deep Driller play with the keyboard and mouse.
 
 ## Controls
 
@@ -97,14 +104,27 @@ Once it's loaded, `/arcade` gives more options:
 | New game | N | |
 | Close | Esc | RB |
 
+**Deep Driller**
+
+| Action | Keys |
+|---|---|
+| Drive, drill | Arrow keys or A S D |
+| Thrust up | Up, W or Space |
+| Station (shop) | E, when parked on it |
+| Recall rune, repair kit, fuel can, blasting charge | 1 to 4 |
+| Pause | P |
+| Close | Esc |
+| Window size | Ctrl + mouse wheel |
+
 ## Credits and licences
 
 - **Freedoom Arcade** is [petllama's](https://github.com/petllama/FreedoomArcade) Doom engine port, included with petllama's permission under the GNU GPL, version 2 or later (`LICENSE`). If you have petllama's own Freedoom Arcade addon installed and turned on, Polestar plays that copy instead.
 - **Freedoom**'s levels, art and sounds are by the [Freedoom project](https://freedoom.github.io/) under a BSD licence (`FREEDOOM-COPYING.txt`, `FREEDOOM-CREDITS.txt`).
 - **Sky Jewels** is by RikyZ90, under the GNU GPL, version 3 (`games/skyjewels/CREDITS.md`, with how its art and sounds were made).
 - **Tetris** is by beemerwt, under the GNU GPL, version 3 (`games/tetris/LICENSE`).
+- **Deep Driller** is by hologramm0220, under the GNU GPL, version 3 (`games/driller/CREDITS.md`). It is drawn with plain textures and ships no media files.
 
-Much of this was made with AI. Claude (Opus 5.5) wrote Freedoom Arcade's engine port, and Sky Jewels' jewels and backdrops were made with OpenAI ImageGen.
+Much of this was made with AI. Claude (Opus 5.5) wrote Freedoom Arcade's engine port and helped write Deep Driller, and Sky Jewels' jewels and backdrops were made with OpenAI ImageGen.
 
 ## Bugs and ideas
 

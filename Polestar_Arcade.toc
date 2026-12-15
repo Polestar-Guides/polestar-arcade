@@ -1,32 +1,32 @@
 ## Interface: 16001
 ## Title: Polestar Arcade
-## Notes: Optional games for Polestar: Freedoom Arcade, Sky Jewels and Tetris to play on a flight. Loaded when you press Play.
+## Notes: Optional games for Polestar: Freedoom Arcade, Sky Jewels, Tetris and Deep Driller to play on a flight. Loaded when you press Play.
 ## Title-deDE: Polestar Arcade
-## Notes-deDE: Optionale Spiele für Polestar: Freedoom Arcade, Sky Jewels und Tetris zum Spielen während eines Flugs. Wird geladen, wenn du auf Spielen klickst.
+## Notes-deDE: Optionale Spiele für Polestar: Freedoom Arcade, Sky Jewels, Tetris und Tiefenbohrer zum Spielen während eines Flugs. Wird geladen, wenn du auf Spielen klickst.
 ## Title-esES: Polestar: arcade
-## Notes-esES: Juegos opcionales para Polestar: Freedoom Arcade, Sky Jewels y Tetris para jugar durante un vuelo. Se carga cuando pulsas Jugar.
+## Notes-esES: Juegos opcionales para Polestar: Freedoom Arcade, Sky Jewels, Tetris y Deep Driller para jugar durante un vuelo. Se carga cuando pulsas Jugar.
 ## Title-esMX: Polestar: arcade
-## Notes-esMX: Juegos opcionales para Polestar: Freedoom Arcade, Sky Jewels y Tetris para jugar durante un vuelo. Se carga cuando pulsas Jugar.
+## Notes-esMX: Juegos opcionales para Polestar: Freedoom Arcade, Sky Jewels, Tetris y Deep Driller para jugar durante un vuelo. Se carga cuando pulsas Jugar.
 ## Title-frFR: Polestar : arcade
-## Notes-frFR: Jeux optionnels pour Polestar : Freedoom Arcade, Sky Jewels et Tetris à jouer pendant un vol. Chargé quand vous cliquez sur Jouer.
+## Notes-frFR: Jeux optionnels pour Polestar : Freedoom Arcade, Sky Jewels, Tetris et Deep Driller à jouer pendant un vol. Chargé quand vous cliquez sur Jouer.
 ## Title-koKR: Polestar 아케이드
-## Notes-koKR: Polestar용 선택 게임: 비행 중에 즐기는 Freedoom Arcade, Sky Jewels, Tetris. 플레이를 누르면 불러옵니다.
+## Notes-koKR: Polestar용 선택 게임: 비행 중에 즐기는 Freedoom Arcade, Sky Jewels, Tetris, Deep Driller. 플레이를 누르면 불러옵니다.
 ## Title-ptBR: Polestar: arcade
-## Notes-ptBR: Jogos opcionais para o Polestar: Freedoom Arcade, Sky Jewels e Tetris para jogar durante um voo. Carregado quando você clica em Jogar.
+## Notes-ptBR: Jogos opcionais para o Polestar: Freedoom Arcade, Sky Jewels, Tetris e Deep Driller para jogar durante um voo. Carregado quando você clica em Jogar.
 ## Title-ruRU: Polestar: аркада
-## Notes-ruRU: Дополнительные игры для Polestar: Freedoom Arcade, Sky Jewels и Tetris, чтобы поиграть в полёте. Загружается, когда вы нажимаете «Играть».
+## Notes-ruRU: Дополнительные игры для Polestar: Freedoom Arcade, Sky Jewels, Tetris и Deep Driller, чтобы поиграть в полёте. Загружается, когда вы нажимаете «Играть».
 ## Title-zhCN: Polestar 街机
-## Notes-zhCN: Polestar 可选游戏：飞行途中可玩的 Freedoom Arcade、Sky Jewels 和 Tetris。点击“开始游戏”时加载。
+## Notes-zhCN: Polestar 可选游戏：飞行途中可玩的 Freedoom Arcade、Sky Jewels、Tetris 和 Deep Driller。点击“开始游戏”时加载。
 ## Title-zhTW: Polestar 街機
-## Notes-zhTW: Polestar 選用遊戲：飛行途中可玩的 Freedoom Arcade、Sky Jewels 與 Tetris。點擊「開始遊戲」時載入。
-## Author: Polestar; Freedoom Arcade by petllama; Sky Jewels by RikyZ90; Tetris by beemerwt
+## Notes-zhTW: Polestar 選用遊戲：飛行途中可玩的 Freedoom Arcade、Sky Jewels、Tetris 與 Deep Driller。點擊「開始遊戲」時載入。
+## Author: Polestar; Freedoom Arcade by petllama; Sky Jewels by RikyZ90; Tetris by beemerwt; Deep Driller by hologramm0220
 ## Version: 0.5.0
 ## Category: Polestar
 ## Group: Polestar
 ## LoadOnDemand: 1
 ## Dependencies: Polestar
-## SavedVariables: Polestar_ArcadeDB, Polestar_TetrisDB
-## X-License: GPL-2.0-or-later (Freedoom Arcade, with petllama's permission); BSD-3-Clause (Freedoom's data, FREEDOOM-COPYING.txt); GPL-3.0-only (Sky Jewels, games/skyjewels/CREDITS.md; Tetris, games/tetris/LICENSE)
+## SavedVariables: Polestar_ArcadeDB, Polestar_TetrisDB, Polestar_DrillerDB
+## X-License: GPL-2.0-or-later (Freedoom Arcade, with petllama's permission); BSD-3-Clause (Freedoom's data, FREEDOOM-COPYING.txt); GPL-3.0-only (Sky Jewels, games/skyjewels/CREDITS.md; Tetris, games/tetris/LICENSE; Deep Driller, games/driller/CREDITS.md)
 ## X-Website: https://github.com/Polestar-Guides/polestar-arcade
 
 src\core.lua
@@ -55,3 +55,5 @@ games\skyjewels\SkyJewelsBoard.lua
 games\skyjewels\SkyJewels.lua
 games\tetris\Engine.lua
 games\tetris\Window.lua
+games\driller\DrillerEngine.lua
+games\driller\Driller.lua
