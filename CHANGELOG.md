@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- New game: Deep Driller by kraemernet, a digging game. Drill for ore, sell it at the station, upgrade your driller and bring the Ember Heart up from the deep. Open it with `/polestar drill`, from the flight card or from the guide window's menu. Its run is kept for the whole account.
+- New game: Deep Driller by hologramm0220, a digging game. Drill for ore, sell it at the station, upgrade your driller and bring the Ember Heart up from the deep. Open it with `/polestar drill`, from the flight card or from the guide window's menu. Its run is kept for the whole account.
 
 ## 0.5.0
 

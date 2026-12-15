@@ -19,7 +19,7 @@
 ## Notes-zhCN: Polestar 可选游戏：飞行途中可玩的 Freedoom Arcade、Sky Jewels、Tetris 和 Deep Driller。点击“开始游戏”时加载。
 ## Title-zhTW: Polestar 街機
 ## Notes-zhTW: Polestar 選用遊戲：飛行途中可玩的 Freedoom Arcade、Sky Jewels、Tetris 與 Deep Driller。點擊「開始遊戲」時載入。
-## Author: Polestar; Freedoom Arcade by petllama; Sky Jewels by RikyZ90; Tetris by beemerwt; Deep Driller by kraemernet
+## Author: Polestar; Freedoom Arcade by petllama; Sky Jewels by RikyZ90; Tetris by beemerwt; Deep Driller by hologramm0220
 ## Version: 0.5.0
 ## Category: Polestar
 ## Group: Polestar

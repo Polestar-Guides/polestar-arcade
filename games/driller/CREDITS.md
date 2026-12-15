@@ -1,6 +1,6 @@
 # Deep Driller
 
-A digging game for Polestar Arcade by kraemernet, written with the help of an AI model (Claude Opus 5.5) in December 2026.
+A digging game for Polestar Arcade by hologramm0220, written with the help of an AI model (Claude Opus 5.5) in December 2026.
 An original game in the digging genre: its own name, world, ores, story and look, all drawn with plain coloured
 textures and Polestar's widgets and theme. It ships no media files.
 

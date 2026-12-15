@@ -31,7 +31,7 @@ Your level is saved per character.
 
 Falling blocks, the modern way: a ghost piece, Next and Hold, wall kicks, combos and back-to-back bonuses. It speeds up every ten lines. Tetris also plays with a gamepad. Your run and your best score are kept for the whole account, so you can carry on with another character on the next flight.
 
-### Deep Driller, by kraemernet
+### Deep Driller, by hologramm0220
 
 ![Deep Driller's window: the driller in a tunnel 400 m down, where the sandstone turns to grey stone, with its fuel, hull and cargo beside the claim](docs/deep-driller.png)
 
@@ -122,7 +122,7 @@ Once it's loaded, `/arcade` gives more options:
 - **Freedoom**'s levels, art and sounds are by the [Freedoom project](https://freedoom.github.io/) under a BSD licence (`FREEDOOM-COPYING.txt`, `FREEDOOM-CREDITS.txt`).
 - **Sky Jewels** is by RikyZ90, under the GNU GPL, version 3 (`games/skyjewels/CREDITS.md`, with how its art and sounds were made).
 - **Tetris** is by beemerwt, under the GNU GPL, version 3 (`games/tetris/LICENSE`).
-- **Deep Driller** is by kraemernet, under the GNU GPL, version 3 (`games/driller/CREDITS.md`). It is drawn with plain textures and ships no media files.
+- **Deep Driller** is by hologramm0220, under the GNU GPL, version 3 (`games/driller/CREDITS.md`). It is drawn with plain textures and ships no media files.
 
 Much of this was made with AI. Claude (Opus 5.5) wrote Freedoom Arcade's engine port and helped write Deep Driller, and Sky Jewels' jewels and backdrops were made with OpenAI ImageGen.
 
